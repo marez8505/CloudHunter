@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CloudHunter Security Assessment Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+         background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+  /* Header */
+  .report-header { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+                   border-bottom: 2px solid #0ea5e9; padding: 3rem 2rem; text-align: center; }
+  .report-header h1 { font-size: 2.5rem; font-weight: 800; color: #0ea5e9;
+                      letter-spacing: -0.03em; margin-bottom: 0.5rem; }
+  .report-header .subtitle { color: #94a3b8; font-size: 1.1rem; }
+  .report-header .meta { color: #64748b; font-size: 0.85rem; margin-top: 1rem; }
+  /* Sections */
+  .section { background: #1e293b; border-radius: 12px; padding: 2rem; margin: 2rem 0;
+             border: 1px solid #334155; }
+  .section h2 { font-size: 1.4rem; color: #e2e8f0; margin-bottom: 1.5rem;
+                border-left: 4px solid #0ea5e9; padding-left: 1rem; }
+  .section h3 { font-size: 1.1rem; color: #cbd5e1; margin: 1.5rem 0 1rem; }
+  /* Stats grid */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+                gap: 1rem; margin-bottom: 2rem; }
+  .stat-card { background: #0f172a; border-radius: 8px; padding: 1.25rem;
+               border: 1px solid #334155; text-align: center; }
+  .stat-card .value { font-size: 2.2rem; font-weight: 800; margin-bottom: 0.25rem; }
+  .stat-card .label { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+  /* Grade */
+  .grade-badge { width: 80px; height: 80px; border-radius: 50%; display: inline-flex;
+                 align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 900;
+                 margin: 0.5rem; }
+  /* Provider cards */
+  .provider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+  .provider-card { background: #0f172a; border-radius: 8px; padding: 1.5rem;
+                   border: 1px solid #334155; }
+  .provider-card h3 { color: #0ea5e9; margin-bottom: 1rem; font-size: 1rem; }
+  /* Severity bar */
+  .sev-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.4rem 0; }
+  .sev-bar-bg { flex: 1; background: #1e293b; border-radius: 4px; height: 8px; overflow: hidden; }
+  .sev-bar { height: 100%; border-radius: 4px; }
+  .sev-count { min-width: 28px; text-align: right; font-size: 0.85rem; font-weight: 600; }
+  /* Findings table */
+  .findings-table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.88rem; }
+  .findings-table th { background: #0f172a; color: #64748b; text-transform: uppercase;
+                       font-size: 0.72rem; letter-spacing: 0.05em; padding: 0.6rem 0.75rem;
+                       text-align: left; border-bottom: 1px solid #334155; }
+  .findings-table td { padding: 0.7rem 0.75rem; border-bottom: 1px solid #1e293b; vertical-align: top; }
+  .findings-table tr:hover td { background: #1e293b; }
+  /* Attack paths */
+  .attack-path { background: #0f172a; border-radius: 8px; padding: 1.5rem; margin: 1rem 0;
+                 border-left: 4px solid; }
+  .attack-path h4 { color: #e2e8f0; margin-bottom: 0.75rem; }
+  .path-step { display: flex; gap: 1rem; margin: 0.5rem 0; font-size: 0.87rem; }
+  .step-num { background: #0ea5e9; color: #0f172a; min-width: 24px; height: 24px;
+              border-radius: 50%; display: flex; align-items: center; justify-content: center;
+              font-weight: 700; font-size: 0.75rem; flex-shrink: 0; }
+  /* Compliance */
+  .compliance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+  .compliance-card { background: #0f172a; border-radius: 8px; padding: 1.25rem;
+                     border: 1px solid #334155; text-align: center; }
+  .compliance-score { font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem; }
+  .progress-bar { background: #1e293b; border-radius: 4px; height: 10px; overflow: hidden; margin-top: 0.5rem; }
+  .progress-fill { height: 100%; border-radius: 4px; background: #0ea5e9; }
+  /* Comparison table */
+  .cmp-table { width: 100%; border-collapse: collapse; }
+  .cmp-table th, .cmp-table td { padding: 0.7rem 1rem; border-bottom: 1px solid #334155; text-align: center; }
+  .cmp-table th { background: #0f172a; color: #64748b; font-size: 0.8rem; text-transform: uppercase; }
+  .cmp-table td:first-child { text-align: left; color: #94a3b8; }
+  .pass { color: #4ade80; }
+  .fail { color: #f87171; }
+  /* Footer */
+  .footer { text-align: center; padding: 2rem; color: #475569; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<div class="report-header">
+  <h1>&#9729; CloudHunter</h1>
+  <div class="subtitle">Cloud Security Assessment Report</div>
+  <div class="meta">Generated: 2026-03-31 19:27 UTC &nbsp;|&nbsp; Author: Edward Marez &nbsp;|&nbsp; CloudHunter v1.0.0</div>
+</div>
+<div class="container">
+
+<div class="section">
+  <h2>Executive Summary</h2>
+  <p style="color:#94a3b8;margin-bottom:1.5rem">
+    CloudHunter assessed <strong style="color:#e2e8f0">AWS, Azure, GCP, AWS</strong> cloud environments and identified
+    <strong style="color:#dc2626">31 critical</strong> and
+    <strong style="color:#ea580c">49 high</strong> severity findings out of
+    <strong>147</strong> total findings.
+    Immediate action is required on critical findings.
+  </p>
+  
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="value" style="color:#ea580c">D</div>
+    <div class="label">Security Grade</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:#dc2626">31</div>
+    <div class="label">Critical Findings</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:#ea580c">49</div>
+    <div class="label">High Findings</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:#e2e8f0">147</div>
+    <div class="label">Total Findings</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:#0ea5e9">4</div>
+    <div class="label">Clouds Assessed</div>
+  </div>
+</div>
+</div>
+
+<div class="section">
+  <h2>Findings by Cloud Provider</h2>
+  <div class="provider-grid">
+<div class="provider-card">
+  <h3>AWS — <span style="color:#dc2626">F</span></h3>
+  <div style="color:#64748b;font-size:0.8rem;margin-bottom:1rem">/home/user/workspace/CloudHunter/cloudhunter/configs/aws_environment.json</div>
+  
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#dc2626;width:68px">CRITICAL</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:52%;background:#dc2626"></div></div>
+  <span class="sev-count" style="color:#dc2626">13</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#ea580c;width:68px">HIGH</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:100%;background:#ea580c"></div></div>
+  <span class="sev-count" style="color:#ea580c">25</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#d97706;width:68px">MEDIUM</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:92%;background:#d97706"></div></div>
+  <span class="sev-count" style="color:#d97706">23</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#2563eb;width:68px">LOW</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:20%;background:#2563eb"></div></div>
+  <span class="sev-count" style="color:#2563eb">5</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#6b7280;width:68px">INFO</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:0%;background:#6b7280"></div></div>
+  <span class="sev-count" style="color:#6b7280">0</span>
+</div>
+  <div style="margin-top:1rem;color:#64748b;font-size:0.82rem">
+    Total: <strong style="color:#e2e8f0">66</strong>
+    &nbsp;|&nbsp; Risk Score: <strong style="color:#e2e8f0">407</strong>
+  </div>
+</div>
+<div class="provider-card">
+  <h3>Azure — <span style="color:#dc2626">F</span></h3>
+  <div style="color:#64748b;font-size:0.8rem;margin-bottom:1rem">/home/user/workspace/CloudHunter/cloudhunter/configs/azure_environment.json</div>
+  
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#dc2626;width:68px">CRITICAL</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:58%;background:#dc2626"></div></div>
+  <span class="sev-count" style="color:#dc2626">10</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#ea580c;width:68px">HIGH</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:100%;background:#ea580c"></div></div>
+  <span class="sev-count" style="color:#ea580c">17</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#d97706;width:68px">MEDIUM</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:58%;background:#d97706"></div></div>
+  <span class="sev-count" style="color:#d97706">10</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#2563eb;width:68px">LOW</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:23%;background:#2563eb"></div></div>
+  <span class="sev-count" style="color:#2563eb">4</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#6b7280;width:68px">INFO</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:0%;background:#6b7280"></div></div>
+  <span class="sev-count" style="color:#6b7280">0</span>
+</div>
+  <div style="margin-top:1rem;color:#64748b;font-size:0.82rem">
+    Total: <strong style="color:#e2e8f0">41</strong>
+    &nbsp;|&nbsp; Risk Score: <strong style="color:#e2e8f0">267</strong>
+  </div>
+</div>
+<div class="provider-card">
+  <h3>GCP — <span style="color:#dc2626">F</span></h3>
+  <div style="color:#64748b;font-size:0.8rem;margin-bottom:1rem">/home/user/workspace/CloudHunter/cloudhunter/configs/gcp_environment.json</div>
+  
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#dc2626;width:68px">CRITICAL</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:44%;background:#dc2626"></div></div>
+  <span class="sev-count" style="color:#dc2626">8</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#ea580c;width:68px">HIGH</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:38%;background:#ea580c"></div></div>
+  <span class="sev-count" style="color:#ea580c">7</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#d97706;width:68px">MEDIUM</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:100%;background:#d97706"></div></div>
+  <span class="sev-count" style="color:#d97706">18</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#2563eb;width:68px">LOW</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:38%;background:#2563eb"></div></div>
+  <span class="sev-count" style="color:#2563eb">7</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#6b7280;width:68px">INFO</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:0%;background:#6b7280"></div></div>
+  <span class="sev-count" style="color:#6b7280">0</span>
+</div>
+  <div style="margin-top:1rem;color:#64748b;font-size:0.82rem">
+    Total: <strong style="color:#e2e8f0">40</strong>
+    &nbsp;|&nbsp; Risk Score: <strong style="color:#e2e8f0">215</strong>
+  </div>
+</div>
+<div class="provider-card">
+  <h3>AWS — <span style="color:#16a34a">A</span></h3>
+  <div style="color:#64748b;font-size:0.8rem;margin-bottom:1rem">/home/user/workspace/CloudHunter/cloudhunter/configs/secure_aws.json</div>
+  
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#dc2626;width:68px">CRITICAL</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:0%;background:#dc2626"></div></div>
+  <span class="sev-count" style="color:#dc2626">0</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#ea580c;width:68px">HIGH</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:0%;background:#ea580c"></div></div>
+  <span class="sev-count" style="color:#ea580c">0</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#d97706;width:68px">MEDIUM</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:0%;background:#d97706"></div></div>
+  <span class="sev-count" style="color:#d97706">0</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#2563eb;width:68px">LOW</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:0%;background:#2563eb"></div></div>
+  <span class="sev-count" style="color:#2563eb">0</span>
+</div>
+<div class="sev-row">
+  <span style="font-size:0.8rem;color:#6b7280;width:68px">INFO</span>
+  <div class="sev-bar-bg"><div class="sev-bar" style="width:0%;background:#6b7280"></div></div>
+  <span class="sev-count" style="color:#6b7280">0</span>
+</div>
+  <div style="margin-top:1rem;color:#64748b;font-size:0.82rem">
+    Total: <strong style="color:#e2e8f0">0</strong>
+    &nbsp;|&nbsp; Risk Score: <strong style="color:#e2e8f0">0</strong>
+  </div>
+</div></div>
+  
+<h3>All Findings</h3>
+<div style="overflow-x:auto">
+<table class="findings-table">
+<thead><tr>
+  <th>Severity</th>
+  <th>Finding</th>
+  <th>Provider</th>
+  <th>Resource</th>
+  <th>Category</th>
+</tr></thead>
+<tbody>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'admin' does not have MFA enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/admin</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Access key for 'admin' is 400 days old (>365)</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/admin/AccessKey/AKIA1234567890ADMIN1</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Access key for 'admin' unused for 180 days</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/admin/AccessKey/AKIA1234567890ADMIN1</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'admin' inactive for 180 days</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/admin</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'developer2' does not have MFA enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/developer2</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Access key for 'developer2' unused for 95 days</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/developer2/AccessKey/AKIA1234567890DEV02</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'developer2' inactive for 95 days</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/developer2</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Access key for 'service-account' is 720 days old (>365)</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/service-account/AccessKey/AKIA1234567890SVC01</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service account 'service-account' has administrator privileges</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/service-account</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'service-account' inactive for 720 days</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/service-account</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Access key for 'backup-user' is 500 days old (>365)</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/backup-user/AccessKey/AKIA1234567890BAK01</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'former-employee' does not have MFA enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/former-employee</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Access key for 'former-employee' unused for 180 days</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/former-employee/AccessKey/AKIA1234567890FRM01</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'former-employee' inactive for 180 days</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/former-employee</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Policy 'FullS3Access' grants full S3 service access</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM Policy/FullS3Access</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Policy 'AdministratorAccess' grants Action:* on Resource:* (full admin)</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM Policy/AdministratorAccess</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Policy 'PowerUserAccess' grants Action:* on Resource:* (full admin)</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM Policy/PowerUserAccess</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Role 'CrossAccountRole' grants admin access to external AWS account</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM Role/CrossAccountRole</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-public-assets' is publicly accessible</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-public-assets</td>
+  <td style="color:#64748b;font-size:0.82rem">Storage</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-backups' is publicly accessible</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-backups</td>
+  <td style="color:#64748b;font-size:0.82rem">Storage</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-backups' is not encrypted at rest</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-backups</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-backups' does not have versioning enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-backups</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-backups' does not have access logging enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-backups</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-financial-reports' is not encrypted at rest</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-financial-reports</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-financial-reports' does not have versioning enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-financial-reports</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-financial-reports' does not have access logging enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-financial-reports</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-employee-data' is publicly accessible</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-employee-data</td>
+  <td style="color:#64748b;font-size:0.82rem">Storage</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-employee-data' is not encrypted at rest</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-employee-data</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-employee-data' does not have versioning enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-employee-data</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">S3 Bucket 'acme-employee-data' does not have access logging enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">S3 Bucket/acme-employee-data</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Port 22 (SSH) open to 0.0.0.0/0 in 'web-servers'</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SecurityGroup/web-servers/Port/22</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Port 3306 (MySQL) open to 0.0.0.0/0 in 'databases'</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SecurityGroup/databases/Port/3306</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Port 5432 (PostgreSQL) open to 0.0.0.0/0 in 'databases'</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SecurityGroup/databases/Port/5432</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Port 8080 (HTTP Alt) open to 0.0.0.0/0 in 'internal-services'</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SecurityGroup/internal-services/Port/8080</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Port 3389 (RDP) open to 0.0.0.0/0 in 'internal-services'</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SecurityGroup/internal-services/Port/3389</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">VPC flow logs are not enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">VPC/vpc-abc123</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Default VPC security group allows all inbound/outbound traffic</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">VPC/vpc-abc123/DefaultSG</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Instance 'web-server-1' has a public IP address</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Instance/web-server-1</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">EBS volume 'vol-001' on 'web-server-1' is not encrypted</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">EC2/web-server-1/EBS/vol-001</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">EC2 instance 'web-server-1' does not enforce IMDSv2</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">EC2/web-server-1</td>
+  <td style="color:#64748b;font-size:0.82rem">Compute</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">EC2 instance 'web-server-1' uses admin IAM role 'EC2AdminRole'</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">EC2/web-server-1/IAMRole/EC2AdminRole</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Instance 'database-server' has a public IP address</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Instance/database-server</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">EBS volume 'vol-002' on 'database-server' is not encrypted</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">EC2/database-server/EBS/vol-002</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">EBS volume 'vol-003' on 'database-server' is not encrypted</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">EC2/database-server/EBS/vol-003</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">EC2 instance 'database-server' does not enforce IMDSv2</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">EC2/database-server</td>
+  <td style="color:#64748b;font-size:0.82rem">Compute</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">EC2 instance 'database-server' uses admin IAM role 'EC2AdminRole'</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">EC2/database-server/IAMRole/EC2AdminRole</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">EC2 instance 'build-server' uses admin IAM role 'EC2AdminRole'</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">EC2/build-server/IAMRole/EC2AdminRole</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">RDS instance 'prod-db' is not encrypted</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">RDS/prod-db</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">RDS instance 'prod-db' is publicly accessible</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">RDS/prod-db</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">RDS instance 'prod-db' has insufficient backup retention (1 days)</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">RDS/prod-db</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">RDS instance 'prod-db' does not have deletion protection enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">RDS/prod-db</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">RDS instance 'analytics-db' is not encrypted</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">RDS/analytics-db</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">RDS instance 'analytics-db' does not have deletion protection enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">RDS/analytics-db</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">CloudTrail is not configured for all regions</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">CloudTrail</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">CloudTrail log file validation is disabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">CloudTrail</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">CloudTrail logs are not encrypted with KMS</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">CloudTrail</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">CloudTrail is not integrated with CloudWatch Logs</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">CloudTrail</td>
+  <td style="color:#64748b;font-size:0.82rem">Monitoring</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">CloudTrail does not include global service events (IAM, STS)</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">CloudTrail</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">KMS key 'alias/production-key' does not have automatic rotation enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">KMS/alias/production-key</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Root account MFA not enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">AWS Root Account</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Root account has programmatic access keys</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">AWS Root Account</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Root account used recently (5 days ago)</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">AWS Root Account</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Weak IAM password policy</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM Password Policy</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Amazon GuardDuty not enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">GuardDuty</td>
+  <td style="color:#64748b;font-size:0.82rem">Monitoring</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">AWS Security Hub not enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Security Hub</td>
+  <td style="color:#64748b;font-size:0.82rem">Monitoring</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">AWS Config not enabled</td>
+  <td style="color:#0ea5e9">AWS</td>
+  <td style="color:#94a3b8;font-size:0.82rem">AWS Config</td>
+  <td style="color:#64748b;font-size:0.82rem">Monitoring</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'globaladmin@acme.com' does not have MFA enabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/globaladmin@acme.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'svcaccount@acme.com' does not have MFA enabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/svcaccount@acme.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service account 'svcaccount@acme.com' has administrator privileges</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/svcaccount@acme.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'svcaccount@acme.com' inactive for 180 days</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/svcaccount@acme.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'former_contractor@acme.com' does not have MFA enabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/former_contractor@acme.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">User 'former_contractor@acme.com' inactive for 120 days</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">IAM User/former_contractor@acme.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Storage Account 'acmepublicstorage' is publicly accessible</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmepublicstorage</td>
+  <td style="color:#64748b;font-size:0.82rem">Storage</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Storage Account 'acmepublicstorage' is not encrypted at rest</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmepublicstorage</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Storage Account 'acmepublicstorage' does not have versioning enabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmepublicstorage</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Storage Account 'acmepublicstorage' does not have access logging enabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmepublicstorage</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Storage Account 'acmepublicstorage' allows HTTP (unencrypted) connections</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmepublicstorage</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Storage Account 'acmepublicstorage' uses deprecated TLS version (TLS1_0)</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmepublicstorage</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Container 'public-uploads' in 'acmepublicstorage' is publicly readable</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmepublicstorage/Container/public-uploads</td>
+  <td style="color:#64748b;font-size:0.82rem">Storage</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Container 'user-data' in 'acmepublicstorage' is publicly readable</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmepublicstorage/Container/user-data</td>
+  <td style="color:#64748b;font-size:0.82rem">Storage</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Storage Account 'acmebackupstorage' is not encrypted at rest</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmebackupstorage</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Storage Account 'acmebackupstorage' does not have access logging enabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmebackupstorage</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Port 22 (SSH) open to 0.0.0.0/0 in 'nsg-web'</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SecurityGroup/nsg-web/Port/22</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Port 3389 (RDP) open to 0.0.0.0/0 in 'nsg-web'</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SecurityGroup/nsg-web/Port/3389</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Port 1433 (MSSQL) open to 0.0.0.0/0 in 'nsg-db'</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SecurityGroup/nsg-db/Port/1433</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Instance 'vm-web-01' has a public IP address</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Instance/vm-web-01</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">VM 'vm-web-01' OS disk is not encrypted</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">VM/vm-web-01</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">VM 'vm-web-01' does not use Just-In-Time (JIT) access</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">VM/vm-web-01</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Instance 'vm-db-01' has a public IP address</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Instance/vm-db-01</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">VM 'vm-db-01' OS disk is not encrypted</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">VM/vm-db-01</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">VM 'vm-db-01' does not use Just-In-Time (JIT) access</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">VM/vm-db-01</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Azure Activity Log retention is only 30 days (require 365+)</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Azure Activity Log</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Azure Activity Log not exported to long-term storage</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Azure Activity Log</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">No Azure Monitor alerts configured on Activity Log</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Azure Monitor</td>
+  <td style="color:#64748b;font-size:0.82rem">Monitoring</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Storage Account 'acmepublicstorage' uses Microsoft-managed encryption keys</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmepublicstorage</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Storage Account 'acmebackupstorage' uses Microsoft-managed encryption keys</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Storage Account/acmebackupstorage</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service principal 'acme-app-sp' certificate has expired</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Service Principal/acme-app-sp</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service principal 'acme-app-sp' secret is 400 days old</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Service Principal/acme-app-sp</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Conditional Access Policy: MFA not required for all users</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Azure AD Conditional Access</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Legacy authentication protocols not blocked</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Azure AD Conditional Access</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Azure AD Privileged Identity Management (PIM) not enabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Azure AD PIM</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Key Vault 'acme-keyvault': soft delete not enabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Key Vault/acme-keyvault</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Key Vault 'acme-keyvault': publicly accessible over the internet</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Key Vault/acme-keyvault</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Key Vault 'acme-keyvault': diagnostic logging not enabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Key Vault/acme-keyvault</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Microsoft Defender for Cloud (Security Center) not enabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Microsoft Defender for Cloud</td>
+  <td style="color:#64748b;font-size:0.82rem">Monitoring</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">SQL Database 'acme-prod-sql': Transparent Data Encryption disabled</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SQL Database/acme-prod-sql</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">SQL Server firewall rule 'AllowAll' allows all internet traffic</td>
+  <td style="color:#0ea5e9">Azure</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SQL Database/acme-prod-sql</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service account 'app-backend@acme-production-123456.iam.gserviceaccount.com' has overly broad role 'roles/editor'</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Service Account/app-backend@acme-production-123456.iam.gserviceaccount.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service account 'app-backend@acme-production-123456.iam.gserviceaccount.com' key is 400 days old</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Service Account/app-backend@acme-production-123456.iam.gserviceaccount.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service account 'app-backend@acme-production-123456.iam.gserviceaccount.com' has 3 active keys</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Service Account/app-backend@acme-production-123456.iam.gserviceaccount.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service account 'data-pipeline@acme-production-123456.iam.gserviceaccount.com' has overly broad role 'roles/owner'</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Service Account/data-pipeline@acme-production-123456.iam.gserviceaccount.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service account 'data-pipeline@acme-production-123456.iam.gserviceaccount.com' key is 180 days old</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Service Account/data-pipeline@acme-production-123456.iam.gserviceaccount.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service account 'data-pipeline@acme-production-123456.iam.gserviceaccount.com' has 2 active keys</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Service Account/data-pipeline@acme-production-123456.iam.gserviceaccount.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Service account 'compute-default@acme-production-123456.iam.gserviceaccount.com' has overly broad role 'roles/editor'</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Service Account/compute-default@acme-production-123456.iam.gserviceaccount.com</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">IAM binding grants 'roles/viewer' to allUsers (public internet)</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">GCP IAM Binding</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">IAM binding grants 'roles/editor' to allAuthenticatedUsers</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">GCP IAM Binding</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud Storage Bucket 'acme-public-bucket' is publicly accessible</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage Bucket/acme-public-bucket</td>
+  <td style="color:#64748b;font-size:0.82rem">Storage</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud Storage Bucket 'acme-public-bucket' does not have versioning enabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage Bucket/acme-public-bucket</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud Storage Bucket 'acme-public-bucket' does not have access logging enabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage Bucket/acme-public-bucket</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">GCS bucket 'acme-public-bucket' does not use uniform bucket-level access</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage/acme-public-bucket</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud Storage Bucket 'acme-data-bucket' does not have versioning enabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage Bucket/acme-data-bucket</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud Storage Bucket 'acme-data-bucket' does not have access logging enabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage Bucket/acme-data-bucket</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">GCS bucket 'acme-data-bucket' does not use uniform bucket-level access</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage/acme-data-bucket</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud Storage Bucket 'acme-backup-bucket' does not have access logging enabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage Bucket/acme-backup-bucket</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud Storage Bucket 'acme-sensitive-data' is publicly accessible</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage Bucket/acme-sensitive-data</td>
+  <td style="color:#64748b;font-size:0.82rem">Storage</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud Storage Bucket 'acme-sensitive-data' does not have versioning enabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage Bucket/acme-sensitive-data</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud Storage Bucket 'acme-sensitive-data' does not have access logging enabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage Bucket/acme-sensitive-data</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">GCS bucket 'acme-sensitive-data' does not use uniform bucket-level access</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Storage/acme-sensitive-data</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Port 22 (SSH) open to 0.0.0.0/0 in 'allow-ssh-from-internet'</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SecurityGroup/allow-ssh-from-internet/Port/22</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Port 3389 (RDP) open to 0.0.0.0/0 in 'allow-rdp-from-internet'</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">SecurityGroup/allow-rdp-from-internet/Port/3389</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Instance 'web-instance-1' has a public IP address</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Instance/web-instance-1</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">GCE instance 'web-instance-1' has full API access scope</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Compute Instance/web-instance-1</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">GCE instance 'web-instance-1' has serial port access enabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Compute Instance/web-instance-1</td>
+  <td style="color:#64748b;font-size:0.82rem">Compute</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">GCE instance 'web-instance-1' is not a Shielded VM</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Compute Instance/web-instance-1</td>
+  <td style="color:#64748b;font-size:0.82rem">Compute</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Instance 'db-instance-1' has a public IP address</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Instance/db-instance-1</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">LOW</span></td>
+  <td style="color:#e2e8f0;font-weight:500">GCE instance 'db-instance-1' is not a Shielded VM</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Compute Instance/db-instance-1</td>
+  <td style="color:#64748b;font-size:0.82rem">Compute</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">GCP Data Access audit logs: DATA_READ not enabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Audit Logging</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">GCP Data Access audit logs: DATA_WRITE not enabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Audit Logging</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">No GCP log sinks configured for log export</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud Logging</td>
+  <td style="color:#64748b;font-size:0.82rem">Logging</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Org policy: domain-restricted sharing not enforced</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">GCP Organization Policy</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Org policy: service account key creation not restricted</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">GCP Organization Policy</td>
+  <td style="color:#64748b;font-size:0.82rem">IAM</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Org policy: OS Login not enforced on Compute instances</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">GCP Organization Policy</td>
+  <td style="color:#64748b;font-size:0.82rem">Compute</td>
+</tr>
+<tr>
+  <td><span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud SQL 'acme-prod-sql': SSL/TLS not required</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud SQL/acme-prod-sql</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud SQL 'acme-prod-sql': authorized network allows all IPs</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud SQL/acme-prod-sql</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">Cloud SQL 'acme-prod-sql': automated backups disabled</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud SQL/acme-prod-sql</td>
+  <td style="color:#64748b;font-size:0.82rem">Data Protection</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">KMS key 'production-key': automatic rotation not configured</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">KMS/production-keyring/production-key</td>
+  <td style="color:#64748b;font-size:0.82rem">Encryption</td>
+</tr>
+<tr>
+  <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">MEDIUM</span></td>
+  <td style="color:#e2e8f0;font-weight:500">DNSSEC not enabled for Cloud DNS zones</td>
+  <td style="color:#0ea5e9">GCP</td>
+  <td style="color:#94a3b8;font-size:0.82rem">Cloud DNS</td>
+  <td style="color:#64748b;font-size:0.82rem">Network</td>
+</tr></tbody>
+</table>
+</div>
+</div>
+
+<div class="section">
+  <h2>Attack Path Analysis</h2>
+  <p style="color:#94a3b8;margin-bottom:1.5rem">
+    CloudHunter identified 13 multi-step attack paths through the detected misconfigurations.
+    These paths show how an adversary would chain vulnerabilities for maximum impact.
+  </p>
+  
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>Stale Service Account Key → Admin Access → Data Exfiltration</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">Attacker discovers the access key for service account 'service-account' (key age: 720 days) through leaked source code, container image, or CI/CD pipeline exposure. The key grants AdministratorAccess. Aggravating factors: publicly accessible S3 buckets, unencrypted S3 buckets.</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    <div class="path-step"><div class="step-num">1</div><div><strong style="color:#e2e8f0">Scan GitHub/DockerHub for leaked AWS keys</strong><span style="color:#64748b"> — Credential Search (T1552.001)</span></div></div><div class="path-step"><div class="step-num">2</div><div><strong style="color:#e2e8f0">Find active key for 'service-account' (age: 720d)</strong><span style="color:#64748b"> — Valid Accounts (T1078.004)</span></div></div><div class="path-step"><div class="step-num">3</div><div><strong style="color:#e2e8f0">Authenticate with AWS CLI using leaked key</strong><span style="color:#64748b"> — Cloud Account (T1078.004)</span></div></div><div class="path-step"><div class="step-num">4</div><div><strong style="color:#e2e8f0">Enumerate IAM permissions — confirm AdministratorAccess</strong><span style="color:#64748b"> — Cloud Infrastructure Discovery (T1613)</span></div></div><div class="path-step"><div class="step-num">5</div><div><strong style="color:#e2e8f0">List all S3 buckets (s3:ListAllMyBuckets)</strong><span style="color:#64748b"> — Data from Cloud Storage (T1530)</span></div></div><div class="path-step"><div class="step-num">6</div><div><strong style="color:#e2e8f0">Download sensitive bucket contents</strong><span style="color:#64748b"> — Exfiltration (T1537)</span></div></div><div class="path-step"><div class="step-num">7</div><div><strong style="color:#e2e8f0">Create backdoor IAM user for persistence</strong><span style="color:#64748b"> — Account Manipulation (T1098)</span></div></div><div class="path-step"><div class="step-num">8</div><div><strong style="color:#e2e8f0">Disable CloudTrail to erase evidence</strong><span style="color:#64748b"> — Impair Defenses (T1562.008)</span></div></div>
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Rotate access key for 'service-account' immediately</li><li style="color:#94a3b8;margin:0.2rem 0">Use IAM roles instead of long-term access keys</li><li style="color:#94a3b8;margin:0.2rem 0">Remove AdministratorAccess from service accounts</li><li style="color:#94a3b8;margin:0.2rem 0">Enable GuardDuty to detect unusual API activity</li><li style="color:#94a3b8;margin:0.2rem 0">Restrict who can call iam:CreateUser and cloudtrail:DeleteTrail</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    <span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1552.001 - Unsecured Credentials: Credentials In Files</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1078.004 - Valid Accounts: Cloud Accounts</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1613 - Cloud Infrastructure Discovery</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1530 - Data from Cloud Storage Object</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1537 - Transfer Data to Cloud Account</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1098 - Account Manipulation</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1562.008 - Impair Defenses: Disable Cloud Logs</span>
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>Public Cloud Storage → Unauthenticated Data Breach</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">2 cloud storage buckets are publicly accessible without authentication: acme-public-assets, acme-backups. No credentials needed — a simple CURL request downloads all data. This is the most common cloud breach vector (Capital One, GoDaddy, etc.).</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    <div class="path-step"><div class="step-num">1</div><div><strong style="color:#e2e8f0">Use GrayhatWarfare / S3Scanner to enumerate bucket names</strong><span style="color:#64748b"> — Resource Discovery (T1526)</span></div></div><div class="path-step"><div class="step-num">2</div><div><strong style="color:#e2e8f0">Discover public buckets: acme-public-assets, acme-backups</strong><span style="color:#64748b"> — Cloud Storage Object Discovery (T1619)</span></div></div><div class="path-step"><div class="step-num">3</div><div><strong style="color:#e2e8f0">List bucket contents (no authentication required)</strong><span style="color:#64748b"> — Data from Cloud Storage (T1530)</span></div></div><div class="path-step"><div class="step-num">4</div><div><strong style="color:#e2e8f0">Download all objects in bulk</strong><span style="color:#64748b"> — Exfiltration (T1537)</span></div></div><div class="path-step"><div class="step-num">5</div><div><strong style="color:#e2e8f0">Extract PII, credentials, financial data from downloads</strong><span style="color:#64748b"> — Collection (T1530)</span></div></div>
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Enable Block Public Access on all S3 buckets immediately</li><li style="color:#94a3b8;margin:0.2rem 0">Audit bucket policies and ACLs</li><li style="color:#94a3b8;margin:0.2rem 0">Use AWS Trusted Advisor to identify public buckets</li><li style="color:#94a3b8;margin:0.2rem 0">Enable S3 server access logging</li><li style="color:#94a3b8;margin:0.2rem 0">Set up AWS Config rule s3-bucket-public-read-prohibited</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    <span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1526 - Cloud Service Discovery</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1619 - Cloud Storage Object Discovery</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1530 - Data from Cloud Storage Object</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1537 - Transfer Data to Cloud Account</span>
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>Internet-Exposed MYSQL Database 'prod-db' → Data Breach</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">RDS instance 'prod-db' (mysql) is publicly accessible AND security groups allow port 3306 from 0.0.0.0/0. The database is UNENCRYPTED. An attacker can directly attack it from the internet.</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    <div class="path-step"><div class="step-num">1</div><div><strong style="color:#e2e8f0">Port scan finds mysql port open on public IP</strong><span style="color:#64748b"> — Active Scanning (T1595)</span></div></div><div class="path-step"><div class="step-num">2</div><div><strong style="color:#e2e8f0">Brute force mysql credentials (or use default creds)</strong><span style="color:#64748b"> — Brute Force (T1110)</span></div></div><div class="path-step"><div class="step-num">3</div><div><strong style="color:#e2e8f0">Authenticate to database</strong><span style="color:#64748b"> — Valid Accounts (T1078)</span></div></div><div class="path-step"><div class="step-num">4</div><div><strong style="color:#e2e8f0">SHOW DATABASES; SHOW TABLES; — enumerate schema</strong><span style="color:#64748b"> — Database Discovery (T1049)</span></div></div><div class="path-step"><div class="step-num">5</div><div><strong style="color:#e2e8f0">SELECT * FROM customers; SELECT * FROM users; — dump tables</strong><span style="color:#64748b"> — Data from Information Repositories (T1213)</span></div></div><div class="path-step"><div class="step-num">6</div><div><strong style="color:#e2e8f0">Export UNENCRYPTED database to attacker-controlled storage</strong><span style="color:#64748b"> — Exfiltration (T1537)</span></div></div>
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Set PubliclyAccessible=false on RDS instance 'prod-db'</li><li style="color:#94a3b8;margin:0.2rem 0">Move database to private subnet</li><li style="color:#94a3b8;margin:0.2rem 0">Restrict security group inbound to application servers only</li><li style="color:#94a3b8;margin:0.2rem 0">Enable RDS encryption at rest</li><li style="color:#94a3b8;margin:0.2rem 0">Enable RDS audit logging</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    <span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1595 - Active Scanning</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1110 - Brute Force</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1078 - Valid Accounts</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1213 - Data from Information Repositories</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1537 - Transfer Data to Cloud Account</span>
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>SSRF on 'web-server-1' → IMDSv1 Credential Theft → Account Takeover</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">EC2 instance 'web-server-1' (54.123.45.67) runs an application, uses IMDSv1 (token-optional metadata service), and has admin IAM role 'EC2AdminRole'. A web application SSRF vulnerability allows reading the metadata service at 169.254.169.254, returning temporary IAM credentials with admin access. This is identical to the Capital One breach (2019, ~$80M fine).</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    <div class="path-step"><div class="step-num">1</div><div><strong style="color:#e2e8f0">Identify web application on 54.123.45.67</strong><span style="color:#64748b"> — Active Scanning (T1595)</span></div></div><div class="path-step"><div class="step-num">2</div><div><strong style="color:#e2e8f0">Find SSRF via URL parameter, webhook, or file-fetch endpoint</strong><span style="color:#64748b"> — Exploit Public-Facing Application (T1190)</span></div></div><div class="path-step"><div class="step-num">3</div><div><strong style="color:#e2e8f0">SSRF to http://169.254.169.254/latest/meta-data/iam/security-credentials/</strong><span style="color:#64748b"> — Steal Application Access Token (T1528)</span></div></div><div class="path-step"><div class="step-num">4</div><div><strong style="color:#e2e8f0">Receive temporary credentials for role 'EC2AdminRole'</strong><span style="color:#64748b"> — Unsecured Credentials (T1552)</span></div></div><div class="path-step"><div class="step-num">5</div><div><strong style="color:#e2e8f0">Use credentials from external attacker machine</strong><span style="color:#64748b"> — Valid Accounts: Cloud (T1078.004)</span></div></div><div class="path-step"><div class="step-num">6</div><div><strong style="color:#e2e8f0">Enumerate and exfiltrate all S3 buckets, RDS, Secrets Manager</strong><span style="color:#64748b"> — Data Collection (T1530)</span></div></div><div class="path-step"><div class="step-num">7</div><div><strong style="color:#e2e8f0">Create backdoor IAM user with Admin access for persistence</strong><span style="color:#64748b"> — Account Manipulation (T1098)</span></div></div>
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Enforce IMDSv2 on instance 'web-server-1' (aws ec2 modify-instance-metadata-options --http-tokens required)</li><li style="color:#94a3b8;margin:0.2rem 0">Apply WAF rules blocking requests to 169.254.169.254</li><li style="color:#94a3b8;margin:0.2rem 0">Replace admin role 'EC2AdminRole' with least-privilege role</li><li style="color:#94a3b8;margin:0.2rem 0">Remove public IP; place behind ALB</li><li style="color:#94a3b8;margin:0.2rem 0">Enable GuardDuty to detect API calls from unusual locations</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    <span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1595 - Active Scanning</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1190 - Exploit Public-Facing Application</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1528 - Steal Application Access Token</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1552 - Unsecured Credentials</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1078.004 - Valid Accounts: Cloud Accounts</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1530 - Data from Cloud Storage Object</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1098 - Account Manipulation</span>
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>SSRF on 'database-server' → IMDSv1 Credential Theft → Account Takeover</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">EC2 instance 'database-server' (54.123.45.68) runs an application, uses IMDSv1 (token-optional metadata service), and has admin IAM role 'EC2AdminRole'. A web application SSRF vulnerability allows reading the metadata service at 169.254.169.254, returning temporary IAM credentials with admin access. This is identical to the Capital One breach (2019, ~$80M fine).</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    <div class="path-step"><div class="step-num">1</div><div><strong style="color:#e2e8f0">Identify web application on 54.123.45.68</strong><span style="color:#64748b"> — Active Scanning (T1595)</span></div></div><div class="path-step"><div class="step-num">2</div><div><strong style="color:#e2e8f0">Find SSRF via URL parameter, webhook, or file-fetch endpoint</strong><span style="color:#64748b"> — Exploit Public-Facing Application (T1190)</span></div></div><div class="path-step"><div class="step-num">3</div><div><strong style="color:#e2e8f0">SSRF to http://169.254.169.254/latest/meta-data/iam/security-credentials/</strong><span style="color:#64748b"> — Steal Application Access Token (T1528)</span></div></div><div class="path-step"><div class="step-num">4</div><div><strong style="color:#e2e8f0">Receive temporary credentials for role 'EC2AdminRole'</strong><span style="color:#64748b"> — Unsecured Credentials (T1552)</span></div></div><div class="path-step"><div class="step-num">5</div><div><strong style="color:#e2e8f0">Use credentials from external attacker machine</strong><span style="color:#64748b"> — Valid Accounts: Cloud (T1078.004)</span></div></div><div class="path-step"><div class="step-num">6</div><div><strong style="color:#e2e8f0">Enumerate and exfiltrate all S3 buckets, RDS, Secrets Manager</strong><span style="color:#64748b"> — Data Collection (T1530)</span></div></div><div class="path-step"><div class="step-num">7</div><div><strong style="color:#e2e8f0">Create backdoor IAM user with Admin access for persistence</strong><span style="color:#64748b"> — Account Manipulation (T1098)</span></div></div>
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Enforce IMDSv2 on instance 'database-server' (aws ec2 modify-instance-metadata-options --http-tokens required)</li><li style="color:#94a3b8;margin:0.2rem 0">Apply WAF rules blocking requests to 169.254.169.254</li><li style="color:#94a3b8;margin:0.2rem 0">Replace admin role 'EC2AdminRole' with least-privilege role</li><li style="color:#94a3b8;margin:0.2rem 0">Remove public IP; place behind ALB</li><li style="color:#94a3b8;margin:0.2rem 0">Enable GuardDuty to detect API calls from unusual locations</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    <span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1595 - Active Scanning</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1190 - Exploit Public-Facing Application</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1528 - Steal Application Access Token</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1552 - Unsecured Credentials</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1078.004 - Valid Accounts: Cloud Accounts</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1530 - Data from Cloud Storage Object</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1098 - Account Manipulation</span>
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#ea580c">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>Logging Gaps Enable Undetected Persistent Access</h4>
+    <span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">CloudTrail is either disabled or has gaps (single-region, no CloudWatch alerts). An attacker who establishes access can perform actions without triggering alerts. No SIEM integration means malicious API calls blend into normal operations.</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    <div class="path-step"><div class="step-num">1</div><div><strong style="color:#e2e8f0">Gain initial access (any method)</strong><span style="color:#64748b"> — Initial Access (T1078)</span></div></div><div class="path-step"><div class="step-num">2</div><div><strong style="color:#e2e8f0">Verify CloudTrail gaps — no alerts on IAM changes</strong><span style="color:#64748b"> — Indicator Removal (T1070)</span></div></div><div class="path-step"><div class="step-num">3</div><div><strong style="color:#e2e8f0">Create hidden IAM user or backdoor role quietly</strong><span style="color:#64748b"> — Account Manipulation (T1098)</span></div></div><div class="path-step"><div class="step-num">4</div><div><strong style="color:#e2e8f0">Enable permissive policies on new account</strong><span style="color:#64748b"> — Valid Accounts (T1078)</span></div></div><div class="path-step"><div class="step-num">5</div><div><strong style="color:#e2e8f0">Operate for weeks/months without detection</strong><span style="color:#64748b"> — Defense Evasion (T1562)</span></div></div><div class="path-step"><div class="step-num">6</div><div><strong style="color:#e2e8f0">Exfiltrate data incrementally to avoid large anomalies</strong><span style="color:#64748b"> — Exfiltration (T1537)</span></div></div>
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Enable multi-region CloudTrail with CloudWatch Logs</li><li style="color:#94a3b8;margin:0.2rem 0">Set up metric filters for: root login, IAM changes, unauthorized API calls</li><li style="color:#94a3b8;margin:0.2rem 0">Enable GuardDuty for ML-based anomaly detection</li><li style="color:#94a3b8;margin:0.2rem 0">Deploy AWS Security Hub for unified compliance monitoring</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    <span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1070 - Indicator Removal on Host</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1098 - Account Manipulation</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1562.008 - Impair Defenses: Disable Cloud Logs</span><span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">T1537 - Transfer Data to Cloud Account</span>
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>Wildcard policy 'AdministratorAccess' enables full privilege escalation</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">Policy 'AdministratorAccess' grants Action:* on Resource:*, giving complete AWS access. The following principals hold this policy: User:admin, User:service-account, Role:EC2AdminRole, Role:CrossAccountRole, Group:Administrators. Any of these principals can create admin users, modify policies, and perform any action in the account.</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Remove wildcard policies and replace with least-privilege equivalents</li><li style="color:#94a3b8;margin:0.2rem 0">Require MFA for all IAM actions</li><li style="color:#94a3b8;margin:0.2rem 0">Enable GuardDuty and CloudTrail alerts</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>Wildcard policy 'PowerUserAccess' enables full privilege escalation</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">Policy 'PowerUserAccess' grants Action:* on Resource:*, giving complete AWS access. The following principals hold this policy: User:developer2, User:former-employee, Group:Developers. Any of these principals can create admin users, modify policies, and perform any action in the account.</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Remove wildcard policies and replace with least-privilege equivalents</li><li style="color:#94a3b8;margin:0.2rem 0">Require MFA for all IAM actions</li><li style="color:#94a3b8;margin:0.2rem 0">Enable GuardDuty and CloudTrail alerts</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>Stale admin service account key enables persistent access</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">Service account 'service-account' has admin privileges and an access key that is 720 days old (last used 0 days ago). Service account keys embedded in code, CI/CD systems, or config files are frequently leaked through source code, container images, or log files.</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Rotate access key for 'service-account' immediately</li><li style="color:#94a3b8;margin:0.2rem 0">Replace service account keys with IAM roles (EC2 instance profiles, etc.)</li><li style="color:#94a3b8;margin:0.2rem 0">Remove AdministratorAccess from service accounts</li><li style="color:#94a3b8;margin:0.2rem 0">Enable AWS Config rule: access-keys-rotated</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>Cross-account admin role 'CrossAccountRole' trusts external account</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">Role 'CrossAccountRole' trusts external AWS account 'arn:aws:iam::987654321098:root' and has AdministratorAccess. Any principal in that external account with sts:AssumeRole can gain full admin access to this account.</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Add ExternalID condition to the trust policy</li><li style="color:#94a3b8;margin:0.2rem 0">Require MFA for role assumption</li><li style="color:#94a3b8;margin:0.2rem 0">Replace AdministratorAccess with scoped permissions</li><li style="color:#94a3b8;margin:0.2rem 0">Audit cross-account trust relationships quarterly</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>EC2 instance 'web-server-1' enables SSRF → admin credential theft</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">EC2 instance 'web-server-1' has: public IP (54.123.45.67), admin IAM role (EC2AdminRole), and IMDSv1 enabled (no token required). A web application vulnerability (SSRF/XXE) can be used to access the metadata service at 169.254.169.254 and steal IAM credentials.</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Enforce IMDSv2 (HttpTokens=required) on all EC2 instances</li><li style="color:#94a3b8;margin:0.2rem 0">Replace admin role with least-privilege role</li><li style="color:#94a3b8;margin:0.2rem 0">Move instance behind ALB, remove public IP</li><li style="color:#94a3b8;margin:0.2rem 0">Implement WAF rules to block SSRF patterns</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#dc2626">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>EC2 instance 'database-server' enables SSRF → admin credential theft</h4>
+    <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">CRITICAL</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">EC2 instance 'database-server' has: public IP (54.123.45.68), admin IAM role (EC2AdminRole), and IMDSv1 enabled (no token required). A web application vulnerability (SSRF/XXE) can be used to access the metadata service at 169.254.169.254 and steal IAM credentials.</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Enforce IMDSv2 (HttpTokens=required) on all EC2 instances</li><li style="color:#94a3b8;margin:0.2rem 0">Replace admin role with least-privilege role</li><li style="color:#94a3b8;margin:0.2rem 0">Move instance behind ALB, remove public IP</li><li style="color:#94a3b8;margin:0.2rem 0">Implement WAF rules to block SSRF patterns</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    
+  </div>
+</div>
+<div class="attack-path" style="border-left-color:#ea580c">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <h4>Lambda role 'LambdaExecutionRole' has excessive permissions</h4>
+    <span style="background:#ea580c;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">HIGH</span>
+  </div>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">Lambda execution role 'LambdaExecutionRole' has ['AWSLambdaFullAccess', 'AmazonS3FullAccess']. If the Lambda function processes untrusted input (webhooks, S3 events), an injection attack could abuse the function's permissions.</p>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
+    
+  </div>
+  <div style="margin:1rem 0">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Mitigations</div>
+    <ul style="padding-left:1.5rem"><li style="color:#94a3b8;margin:0.2rem 0">Apply least privilege to Lambda execution roles</li><li style="color:#94a3b8;margin:0.2rem 0">Use AWS Lambda resource-based policies to restrict invocations</li><li style="color:#94a3b8;margin:0.2rem 0">Enable Lambda function code signing</li></ul>
+  </div>
+  <div style="margin-top:0.75rem">
+    <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.4rem">MITRE ATT&CK</div>
+    
+  </div>
+</div>
+</div>
+
+<div class="section">
+  <h2>Compliance Mapping</h2>
+  <div class="compliance-grid">
+<div class="compliance-card">
+  <div style="color:#94a3b8;font-size:0.8rem;margin-bottom:0.5rem">CIS AWS Foundations Benchmark</div>
+  <div class="compliance-score" style="color:#dc2626">0%</div>
+  <div style="color:#64748b;font-size:0.8rem">
+    0 / 24 controls passed
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" style="width:0%;background:#dc2626"></div>
+  </div>
+</div>
+<div class="compliance-card">
+  <div style="color:#94a3b8;font-size:0.8rem;margin-bottom:0.5rem">SOC 2 Trust Services Criteria (Cloud)</div>
+  <div class="compliance-score" style="color:#dc2626">8%</div>
+  <div style="color:#64748b;font-size:0.8rem">
+    1 / 13 controls passed
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" style="width:8%;background:#dc2626"></div>
+  </div>
+</div>
+<div class="compliance-card">
+  <div style="color:#94a3b8;font-size:0.8rem;margin-bottom:0.5rem">NIST SP 800-53 Rev 5 (Cloud Controls)</div>
+  <div class="compliance-score" style="color:#dc2626">22%</div>
+  <div style="color:#64748b;font-size:0.8rem">
+    5 / 23 controls passed
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" style="width:22%;background:#dc2626"></div>
+  </div>
+</div></div>
+</div>
+
+<div class="section">
+  <h2>Multi-Cloud Security Comparison</h2>
+  <table class="cmp-table">
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th style="color:#dc2626">aws_environment (misconfigured)</th>
+        <th style="color:#4ade80">secure_aws (baseline)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Security Grade</td>
+        <td style="color:#dc2626;font-weight:700">F</td>
+        <td style="color:#16a34a;font-weight:700">A</td>
+      </tr>
+      <tr>
+        <td>Total Findings</td>
+        <td class="fail">66</td>
+        <td class="pass">0</td>
+      </tr>
+      <tr>
+        <td>Critical Findings</td>
+        <td class="fail">13</td>
+        <td class="pass">0</td>
+      </tr>
+      <tr>
+        <td>High Findings</td>
+        <td class="fail">25</td>
+        <td class="pass">0</td>
+      </tr>
+      <tr>
+        <td>Risk Score</td>
+        <td class="fail">407</td>
+        <td class="pass">0</td>
+      </tr>
+      
+    </tbody>
+  </table>
+</div>
+
+</div>
+<div class="footer">
+  CloudHunter v1.0.0 — Cloud Security Assessment &amp; Misconfiguration Detection<br/>
+  Author: Edward Marez &nbsp;|&nbsp; License: MIT &nbsp;|&nbsp;
+  Generated 2026-03-31 19:27 UTC
+</div>
+</body>
+</html>

@@ -1,0 +1,193 @@
+{
+  "provider": "Azure",
+  "subscription_id": "aaaabbbb-cccc-dddd-eeee-ffffgggghhhh",
+  "subscription_name": "acme-azure-production",
+  "tenant_id": "11112222-3333-4444-5555-666677778888",
+  "region": "eastus",
+  "iam": {
+    "users": [
+      {
+        "username": "globaladmin@acme.com",
+        "mfa_enabled": false,
+        "roles": ["Global Administrator", "Owner"],
+        "last_activity_days": 2,
+        "privileged_identity_management": false
+      },
+      {
+        "username": "devlead@acme.com",
+        "mfa_enabled": true,
+        "roles": ["Contributor"],
+        "last_activity_days": 1,
+        "privileged_identity_management": false
+      },
+      {
+        "username": "svcaccount@acme.com",
+        "mfa_enabled": false,
+        "roles": ["Owner"],
+        "last_activity_days": 180,
+        "privileged_identity_management": false,
+        "service_account": true
+      },
+      {
+        "username": "former_contractor@acme.com",
+        "mfa_enabled": false,
+        "roles": ["Contributor"],
+        "last_activity_days": 120,
+        "privileged_identity_management": false
+      }
+    ],
+    "service_principals": [
+      {
+        "name": "acme-app-sp",
+        "roles": ["Owner"],
+        "certificate_expiry_days": -30,
+        "secret_age_days": 400
+      },
+      {
+        "name": "devops-pipeline-sp",
+        "roles": ["Contributor"],
+        "certificate_expiry_days": 90,
+        "secret_age_days": 60
+      }
+    ],
+    "conditional_access_policies": {
+      "mfa_all_users": false,
+      "mfa_admins": false,
+      "block_legacy_auth": false,
+      "require_compliant_device": false
+    },
+    "privileged_identity_management_enabled": false
+  },
+  "storage_accounts": [
+    {
+      "name": "acmepublicstorage",
+      "resource_group": "rg-production",
+      "public_access": true,
+      "https_only": false,
+      "encryption_at_rest": true,
+      "encryption_key_source": "Microsoft.Storage",
+      "allow_blob_public_access": true,
+      "minimum_tls_version": "TLS1_0",
+      "soft_delete_enabled": false,
+      "versioning_enabled": false,
+      "logging_enabled": false,
+      "network_rules": {"default_action": "Allow", "bypass": ["AzureServices"]},
+      "containers": [
+        {"name": "public-uploads", "access_level": "Container"},
+        {"name": "user-data", "access_level": "Blob"},
+        {"name": "backups", "access_level": "Private"}
+      ]
+    },
+    {
+      "name": "acmebackupstorage",
+      "resource_group": "rg-production",
+      "public_access": false,
+      "https_only": true,
+      "encryption_at_rest": true,
+      "encryption_key_source": "Microsoft.Storage",
+      "allow_blob_public_access": false,
+      "minimum_tls_version": "TLS1_2",
+      "soft_delete_enabled": true,
+      "versioning_enabled": true,
+      "logging_enabled": false,
+      "network_rules": {"default_action": "Allow", "bypass": []},
+      "containers": [
+        {"name": "daily-backups", "access_level": "Private"}
+      ]
+    }
+  ],
+  "network_security_groups": [
+    {
+      "name": "nsg-web",
+      "resource_group": "rg-production",
+      "inbound_rules": [
+        {"name": "allow-http", "priority": 100, "protocol": "TCP", "source_port": "*", "dest_port": "80", "source_address": "*", "action": "Allow"},
+        {"name": "allow-https", "priority": 110, "protocol": "TCP", "source_port": "*", "dest_port": "443", "source_address": "*", "action": "Allow"},
+        {"name": "allow-ssh-any", "priority": 120, "protocol": "TCP", "source_port": "*", "dest_port": "22", "source_address": "*", "action": "Allow"},
+        {"name": "allow-rdp-any", "priority": 130, "protocol": "TCP", "source_port": "*", "dest_port": "3389", "source_address": "*", "action": "Allow"}
+      ],
+      "outbound_rules": [
+        {"name": "allow-all-out", "priority": 100, "protocol": "*", "dest_port": "*", "dest_address": "*", "action": "Allow"}
+      ]
+    },
+    {
+      "name": "nsg-db",
+      "resource_group": "rg-production",
+      "inbound_rules": [
+        {"name": "allow-mssql-any", "priority": 100, "protocol": "TCP", "source_port": "*", "dest_port": "1433", "source_address": "*", "action": "Allow"}
+      ],
+      "outbound_rules": [
+        {"name": "allow-all-out", "priority": 100, "protocol": "*", "dest_port": "*", "dest_address": "*", "action": "Allow"}
+      ]
+    }
+  ],
+  "virtual_machines": [
+    {
+      "name": "vm-web-01",
+      "resource_group": "rg-production",
+      "size": "Standard_D2s_v3",
+      "os": "Windows Server 2019",
+      "public_ip": "40.123.45.67",
+      "os_disk_encrypted": false,
+      "data_disks_encrypted": false,
+      "nsg": "nsg-web",
+      "endpoint_protection": false,
+      "auto_updates_enabled": false,
+      "just_in_time_access": false
+    },
+    {
+      "name": "vm-db-01",
+      "resource_group": "rg-production",
+      "size": "Standard_D4s_v3",
+      "os": "Ubuntu 20.04",
+      "public_ip": "40.123.45.68",
+      "os_disk_encrypted": false,
+      "data_disks_encrypted": false,
+      "nsg": "nsg-db",
+      "endpoint_protection": false,
+      "auto_updates_enabled": true,
+      "just_in_time_access": false
+    }
+  ],
+  "sql_databases": [
+    {
+      "name": "acme-prod-sql",
+      "server": "acme-sql-server",
+      "tde_enabled": false,
+      "auditing_enabled": false,
+      "threat_detection_enabled": false,
+      "geo_redundant_backup": false,
+      "firewall_rules": [
+        {"name": "AllowAllAzureIPs", "start_ip": "0.0.0.0", "end_ip": "0.0.0.0"},
+        {"name": "AllowAll", "start_ip": "0.0.0.0", "end_ip": "255.255.255.255"}
+      ]
+    }
+  ],
+  "key_vault": [
+    {
+      "name": "acme-keyvault",
+      "resource_group": "rg-production",
+      "soft_delete_enabled": false,
+      "purge_protection_enabled": false,
+      "public_network_access": true,
+      "rbac_authorization": false,
+      "logging_enabled": false
+    }
+  ],
+  "activity_log": {
+    "enabled": true,
+    "retention_days": 30,
+    "export_to_storage": false,
+    "alerts_configured": false,
+    "log_profiles": []
+  },
+  "security_center": {
+    "enabled": false,
+    "standard_tier": false,
+    "auto_provisioning": false
+  },
+  "azure_monitor": {
+    "enabled": false,
+    "diagnostic_settings_all_resources": false
+  }
+}

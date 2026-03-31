@@ -1,0 +1,1 @@
+"""CloudHunter test suite."""

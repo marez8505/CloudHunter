@@ -1,0 +1,246 @@
+{
+  "provider": "GCP",
+  "project_id": "acme-production-123456",
+  "project_name": "ACME Production",
+  "organization_id": "org-987654321",
+  "region": "us-central1",
+  "iam": {
+    "service_accounts": [
+      {
+        "email": "app-backend@acme-production-123456.iam.gserviceaccount.com",
+        "display_name": "App Backend SA",
+        "roles": ["roles/editor"],
+        "key_age_days": 400,
+        "keys_count": 3,
+        "disabled": false
+      },
+      {
+        "email": "data-pipeline@acme-production-123456.iam.gserviceaccount.com",
+        "display_name": "Data Pipeline SA",
+        "roles": ["roles/owner"],
+        "key_age_days": 180,
+        "keys_count": 2,
+        "disabled": false
+      },
+      {
+        "email": "compute-default@acme-production-123456.iam.gserviceaccount.com",
+        "display_name": "Compute Engine Default SA",
+        "roles": ["roles/editor"],
+        "key_age_days": 60,
+        "keys_count": 1,
+        "disabled": false
+      },
+      {
+        "email": "readonly-sa@acme-production-123456.iam.gserviceaccount.com",
+        "display_name": "Read Only SA",
+        "roles": ["roles/viewer"],
+        "key_age_days": 30,
+        "keys_count": 1,
+        "disabled": false
+      }
+    ],
+    "members": [
+      {
+        "email": "admin@acme.com",
+        "type": "user",
+        "roles": ["roles/owner"],
+        "mfa_enabled": false,
+        "last_activity_days": 3
+      },
+      {
+        "email": "developer@acme.com",
+        "type": "user",
+        "roles": ["roles/editor"],
+        "mfa_enabled": true,
+        "last_activity_days": 1
+      },
+      {
+        "email": "allUsers",
+        "type": "allUsers",
+        "roles": ["roles/viewer"],
+        "description": "Public access granted"
+      },
+      {
+        "email": "allAuthenticatedUsers",
+        "type": "allAuthenticatedUsers",
+        "roles": ["roles/editor"],
+        "description": "All Google account holders"
+      }
+    ],
+    "org_policy": {
+      "domain_restricted_sharing": false,
+      "disable_service_account_key_creation": false,
+      "require_os_login": false
+    }
+  },
+  "cloud_storage": [
+    {
+      "name": "acme-public-bucket",
+      "location": "US",
+      "storage_class": "STANDARD",
+      "public_access": true,
+      "iam_allUsers": true,
+      "uniform_bucket_access": false,
+      "encryption": "Google-managed",
+      "versioning": false,
+      "logging": false,
+      "retention_policy": null
+    },
+    {
+      "name": "acme-data-bucket",
+      "location": "US",
+      "storage_class": "STANDARD",
+      "public_access": false,
+      "iam_allUsers": false,
+      "uniform_bucket_access": false,
+      "encryption": "Google-managed",
+      "versioning": false,
+      "logging": false,
+      "retention_policy": null
+    },
+    {
+      "name": "acme-backup-bucket",
+      "location": "US",
+      "storage_class": "NEARLINE",
+      "public_access": false,
+      "iam_allUsers": false,
+      "uniform_bucket_access": true,
+      "encryption": "Customer-managed",
+      "versioning": true,
+      "logging": false,
+      "retention_policy": {"days": 90}
+    },
+    {
+      "name": "acme-sensitive-data",
+      "location": "US",
+      "storage_class": "STANDARD",
+      "public_access": false,
+      "iam_allUsers": true,
+      "uniform_bucket_access": false,
+      "encryption": "Google-managed",
+      "versioning": false,
+      "logging": false,
+      "retention_policy": null
+    }
+  ],
+  "vpc_firewalls": [
+    {
+      "name": "allow-ssh-from-internet",
+      "network": "default",
+      "direction": "INGRESS",
+      "priority": 1000,
+      "source_ranges": ["0.0.0.0/0"],
+      "allowed": [{"protocol": "tcp", "ports": ["22"]}],
+      "disabled": false
+    },
+    {
+      "name": "allow-rdp-from-internet",
+      "network": "default",
+      "direction": "INGRESS",
+      "priority": 1000,
+      "source_ranges": ["0.0.0.0/0"],
+      "allowed": [{"protocol": "tcp", "ports": ["3389"]}],
+      "disabled": false
+    },
+    {
+      "name": "allow-internal",
+      "network": "default",
+      "direction": "INGRESS",
+      "priority": 65534,
+      "source_ranges": ["10.128.0.0/9"],
+      "allowed": [{"protocol": "all"}],
+      "disabled": false
+    },
+    {
+      "name": "allow-http-https",
+      "network": "default",
+      "direction": "INGRESS",
+      "priority": 1000,
+      "source_ranges": ["0.0.0.0/0"],
+      "allowed": [{"protocol": "tcp", "ports": ["80", "443"]}],
+      "disabled": false
+    },
+    {
+      "name": "allow-all-internal-egress",
+      "network": "default",
+      "direction": "EGRESS",
+      "priority": 65534,
+      "destination_ranges": ["0.0.0.0/0"],
+      "allowed": [{"protocol": "all"}],
+      "disabled": false
+    }
+  ],
+  "compute_instances": [
+    {
+      "name": "web-instance-1",
+      "zone": "us-central1-a",
+      "machine_type": "e2-medium",
+      "public_ip": "34.123.45.67",
+      "service_account": "compute-default@acme-production-123456.iam.gserviceaccount.com",
+      "full_api_access": true,
+      "os_login_enabled": false,
+      "serial_port_enabled": true,
+      "disk_encryption": "Google-managed",
+      "shielded_vm": false
+    },
+    {
+      "name": "db-instance-1",
+      "zone": "us-central1-b",
+      "machine_type": "n2-standard-4",
+      "public_ip": "34.123.45.68",
+      "service_account": "app-backend@acme-production-123456.iam.gserviceaccount.com",
+      "full_api_access": false,
+      "os_login_enabled": false,
+      "serial_port_enabled": false,
+      "disk_encryption": "Google-managed",
+      "shielded_vm": false
+    }
+  ],
+  "cloud_sql": [
+    {
+      "name": "acme-prod-sql",
+      "database_version": "MYSQL_8_0",
+      "region": "us-central1",
+      "publicly_accessible": true,
+      "ssl_required": false,
+      "backup_enabled": false,
+      "binary_log_enabled": false,
+      "authorized_networks": [
+        {"name": "allow-all", "cidr": "0.0.0.0/0"}
+      ]
+    }
+  ],
+  "cloud_logging": {
+    "enabled": true,
+    "data_access_logs": {
+      "admin_reads": true,
+      "data_reads": false,
+      "data_writes": false
+    },
+    "log_sinks": [],
+    "alert_policies": []
+  },
+  "cloud_monitoring": {
+    "enabled": false,
+    "uptime_checks": [],
+    "alert_policies": []
+  },
+  "cloud_kms": {
+    "key_rings": [
+      {
+        "name": "production-keyring",
+        "location": "global",
+        "keys": [
+          {
+            "name": "production-key",
+            "rotation_period_days": 0,
+            "state": "ENABLED"
+          }
+        ]
+      }
+    ]
+  },
+  "dns": {
+    "dnssec_enabled": false
+  }
+}

@@ -1,0 +1,1753 @@
+{
+  "provider": "AWS",
+  "config_file": "cloudhunter/configs/aws_environment.json",
+  "timestamp": "2026-03-31T19:28:01.325981",
+  "total_findings": 66,
+  "by_severity": {
+    "CRITICAL": 13,
+    "HIGH": 25,
+    "MEDIUM": 23,
+    "LOW": 5,
+    "INFO": 0
+  },
+  "total_score": 407,
+  "security_grade": "F",
+  "metadata": {
+    "account_id": "123456789012",
+    "region": "us-east-1",
+    "account_name": "acme-production"
+  },
+  "findings": [
+    {
+      "check_id": "AWS-IAM-MFA-admin",
+      "title": "User 'admin' does not have MFA enabled",
+      "severity": "CRITICAL",
+      "description": "IAM user 'admin' has console access but no MFA. Credential theft or phishing gives full account access without a second factor.",
+      "resource": "IAM User/admin",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Enable MFA immediately. For admins, require hardware MFA (FIDO2/WebAuthn). Use a Conditional Access / SCP to block console access without MFA.",
+      "references": [
+        "CIS AWS 1.10",
+        "CIS Azure 1.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.10"
+        ],
+        "NIST_800_53": [
+          "IA-2"
+        ],
+        "SOC2": [
+          "CC6.1"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 8,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-STALE-KEY-AKIA12345678",
+      "title": "Access key for 'admin' is 400 days old (>365)",
+      "severity": "HIGH",
+      "description": "Access key 'AKIA1234567890ADMIN1' for user 'admin' is 400 days old. Long-lived keys increase exposure window if leaked.",
+      "resource": "IAM User/admin/AccessKey/AKIA1234567890ADMIN1",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Rotate all access keys older than 90 days. Use IAM roles where possible.",
+      "references": [
+        "CIS AWS 1.14"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.14"
+        ],
+        "NIST_800_53": [
+          "IA-5"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 6,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-UNUSED-KEY-AKIA12345678",
+      "title": "Access key for 'admin' unused for 180 days",
+      "severity": "MEDIUM",
+      "description": "Access key 'AKIA1234567890ADMIN1' for 'admin' has not been used in 180 days. Dormant credentials should be disabled or deleted.",
+      "resource": "IAM User/admin/AccessKey/AKIA1234567890ADMIN1",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Disable or delete access keys unused for more than 90 days.",
+      "references": [
+        "CIS AWS 1.12"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.12"
+        ],
+        "NIST_800_53": [
+          "AC-2"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 5,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-STALE-USER-admin",
+      "title": "User 'admin' inactive for 180 days",
+      "severity": "MEDIUM",
+      "description": "User 'admin' has not logged in for 180 days. Dormant accounts are a risk if the employee has left the organization.",
+      "resource": "IAM User/admin",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Disable or delete accounts inactive for more than 90 days.",
+      "references": [
+        "CIS AWS 1.3"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.3"
+        ],
+        "NIST_800_53": [
+          "AC-2"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-MFA-developer2",
+      "title": "User 'developer2' does not have MFA enabled",
+      "severity": "HIGH",
+      "description": "IAM user 'developer2' has console access but no MFA. Credential theft or phishing gives full account access without a second factor.",
+      "resource": "IAM User/developer2",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Enable MFA immediately. For admins, require hardware MFA (FIDO2/WebAuthn). Use a Conditional Access / SCP to block console access without MFA.",
+      "references": [
+        "CIS AWS 1.10",
+        "CIS Azure 1.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.10"
+        ],
+        "NIST_800_53": [
+          "IA-2"
+        ],
+        "SOC2": [
+          "CC6.1"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 8,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-UNUSED-KEY-AKIA12345678",
+      "title": "Access key for 'developer2' unused for 95 days",
+      "severity": "MEDIUM",
+      "description": "Access key 'AKIA1234567890DEV02' for 'developer2' has not been used in 95 days. Dormant credentials should be disabled or deleted.",
+      "resource": "IAM User/developer2/AccessKey/AKIA1234567890DEV02",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Disable or delete access keys unused for more than 90 days.",
+      "references": [
+        "CIS AWS 1.12"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.12"
+        ],
+        "NIST_800_53": [
+          "AC-2"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 5,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-STALE-USER-developer2",
+      "title": "User 'developer2' inactive for 95 days",
+      "severity": "MEDIUM",
+      "description": "User 'developer2' has not logged in for 95 days. Dormant accounts are a risk if the employee has left the organization.",
+      "resource": "IAM User/developer2",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Disable or delete accounts inactive for more than 90 days.",
+      "references": [
+        "CIS AWS 1.3"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.3"
+        ],
+        "NIST_800_53": [
+          "AC-2"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-STALE-KEY-AKIA12345678",
+      "title": "Access key for 'service-account' is 720 days old (>365)",
+      "severity": "HIGH",
+      "description": "Access key 'AKIA1234567890SVC01' for user 'service-account' is 720 days old. Long-lived keys increase exposure window if leaked.",
+      "resource": "IAM User/service-account/AccessKey/AKIA1234567890SVC01",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Rotate all access keys older than 90 days. Use IAM roles where possible.",
+      "references": [
+        "CIS AWS 1.14"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.14"
+        ],
+        "NIST_800_53": [
+          "IA-5"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 6,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-SVC-ADMIN-service-account",
+      "title": "Service account 'service-account' has administrator privileges",
+      "severity": "CRITICAL",
+      "description": "Service account 'service-account' is granted admin/owner privileges. Service accounts should follow least privilege \u2014 they are more likely to have their credentials embedded in code or config files.",
+      "resource": "IAM User/service-account",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Replace admin policies on service accounts with task-specific permissions. Never grant AdministratorAccess/Owner to automated accounts.",
+      "references": [
+        "CIS AWS 1.16",
+        "CIS Azure 1.14"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.16"
+        ],
+        "NIST_800_53": [
+          "AC-6"
+        ],
+        "SOC2": [
+          "CC6.3"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 9,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-STALE-USER-service-account",
+      "title": "User 'service-account' inactive for 720 days",
+      "severity": "MEDIUM",
+      "description": "User 'service-account' has not logged in for 720 days. Dormant accounts are a risk if the employee has left the organization.",
+      "resource": "IAM User/service-account",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Disable or delete accounts inactive for more than 90 days.",
+      "references": [
+        "CIS AWS 1.3"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.3"
+        ],
+        "NIST_800_53": [
+          "AC-2"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-STALE-KEY-AKIA12345678",
+      "title": "Access key for 'backup-user' is 500 days old (>365)",
+      "severity": "HIGH",
+      "description": "Access key 'AKIA1234567890BAK01' for user 'backup-user' is 500 days old. Long-lived keys increase exposure window if leaked.",
+      "resource": "IAM User/backup-user/AccessKey/AKIA1234567890BAK01",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Rotate all access keys older than 90 days. Use IAM roles where possible.",
+      "references": [
+        "CIS AWS 1.14"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.14"
+        ],
+        "NIST_800_53": [
+          "IA-5"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 6,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-MFA-former-employee",
+      "title": "User 'former-employee' does not have MFA enabled",
+      "severity": "HIGH",
+      "description": "IAM user 'former-employee' has console access but no MFA. Credential theft or phishing gives full account access without a second factor.",
+      "resource": "IAM User/former-employee",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Enable MFA immediately. For admins, require hardware MFA (FIDO2/WebAuthn). Use a Conditional Access / SCP to block console access without MFA.",
+      "references": [
+        "CIS AWS 1.10",
+        "CIS Azure 1.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.10"
+        ],
+        "NIST_800_53": [
+          "IA-2"
+        ],
+        "SOC2": [
+          "CC6.1"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 8,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-UNUSED-KEY-AKIA12345678",
+      "title": "Access key for 'former-employee' unused for 180 days",
+      "severity": "MEDIUM",
+      "description": "Access key 'AKIA1234567890FRM01' for 'former-employee' has not been used in 180 days. Dormant credentials should be disabled or deleted.",
+      "resource": "IAM User/former-employee/AccessKey/AKIA1234567890FRM01",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Disable or delete access keys unused for more than 90 days.",
+      "references": [
+        "CIS AWS 1.12"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.12"
+        ],
+        "NIST_800_53": [
+          "AC-2"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 5,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-STALE-USER-former-employee",
+      "title": "User 'former-employee' inactive for 180 days",
+      "severity": "MEDIUM",
+      "description": "User 'former-employee' has not logged in for 180 days. Dormant accounts are a risk if the employee has left the organization.",
+      "resource": "IAM User/former-employee",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Disable or delete accounts inactive for more than 90 days.",
+      "references": [
+        "CIS AWS 1.3"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.3"
+        ],
+        "NIST_800_53": [
+          "AC-2"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-POLICY-SVC-WILDCARD-FullS3Access",
+      "title": "Policy 'FullS3Access' grants full S3 service access",
+      "severity": "HIGH",
+      "description": "Policy 'FullS3Access' grants s3:* on *. Full service-level access grants far more privileges than likely needed.",
+      "resource": "IAM Policy/FullS3Access",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Restrict to specific s3 actions required by the workload.",
+      "references": [
+        "AWS IAM Best Practices"
+      ],
+      "compliance": {
+        "NIST_800_53": [
+          "AC-6"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 6,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-POLICY-WILDCARD-AdministratorAccess",
+      "title": "Policy 'AdministratorAccess' grants Action:* on Resource:* (full admin)",
+      "severity": "CRITICAL",
+      "description": "Policy 'AdministratorAccess' uses Action:* on Resource:*. This is equivalent to full administrator access and violates least privilege.",
+      "resource": "IAM Policy/AdministratorAccess",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Replace with granular action-specific policies. Enumerate only the exact actions and resources needed.",
+      "references": [
+        "CIS AWS 1.16",
+        "AWS IAM Best Practices"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.16"
+        ],
+        "NIST_800_53": [
+          "AC-6"
+        ],
+        "SOC2": [
+          "CC6.3"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 9,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-POLICY-WILDCARD-PowerUserAccess",
+      "title": "Policy 'PowerUserAccess' grants Action:* on Resource:* (full admin)",
+      "severity": "CRITICAL",
+      "description": "Policy 'PowerUserAccess' uses Action:* on Resource:*. This is equivalent to full administrator access and violates least privilege.",
+      "resource": "IAM Policy/PowerUserAccess",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Replace with granular action-specific policies. Enumerate only the exact actions and resources needed.",
+      "references": [
+        "CIS AWS 1.16",
+        "AWS IAM Best Practices"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.16"
+        ],
+        "NIST_800_53": [
+          "AC-6"
+        ],
+        "SOC2": [
+          "CC6.3"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 9,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-CROSS-ACCT-ADMIN-CrossAccountRole",
+      "title": "Role 'CrossAccountRole' grants admin access to external AWS account",
+      "severity": "CRITICAL",
+      "description": "Role 'CrossAccountRole' trusts external account arn:aws:iam::987654321098:root and grants AdministratorAccess. Cross-account admin trust is extremely dangerous.",
+      "resource": "IAM Role/CrossAccountRole",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Remove AdministratorAccess from cross-account roles. Add an External ID condition and require MFA for role assumption.",
+      "references": [
+        "AWS IAM Cross-Account Best Practices"
+      ],
+      "compliance": {
+        "NIST_800_53": [
+          "AC-3",
+          "AC-6"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 8,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-PUBLIC-acme-public-assets",
+      "title": "S3 Bucket 'acme-public-assets' is publicly accessible",
+      "severity": "CRITICAL",
+      "description": "S3 Bucket 'acme-public-assets' allows public access. Any data stored here is readable by unauthenticated users on the internet. Publicly exposed cloud storage is one of the most common causes of data breaches.",
+      "resource": "S3 Bucket/acme-public-assets",
+      "provider": "AWS",
+      "category": "Storage",
+      "remediation": "Disable public access immediately. For AWS: enable Block Public Access settings. For Azure: set 'Allow Blob Public Access' to Disabled. For GCP: remove allUsers/allAuthenticatedUsers ACLs.",
+      "references": [
+        "CIS AWS 2.1.5",
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.1.5"
+        ],
+        "CIS_Azure": [
+          "3.7"
+        ],
+        "NIST_800_53": [
+          "AC-3",
+          "SC-7"
+        ],
+        "SOC2": [
+          "CC6.1"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 10,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-PUBLIC-acme-backups",
+      "title": "S3 Bucket 'acme-backups' is publicly accessible",
+      "severity": "CRITICAL",
+      "description": "S3 Bucket 'acme-backups' allows public access. Any data stored here is readable by unauthenticated users on the internet. Publicly exposed cloud storage is one of the most common causes of data breaches.",
+      "resource": "S3 Bucket/acme-backups",
+      "provider": "AWS",
+      "category": "Storage",
+      "remediation": "Disable public access immediately. For AWS: enable Block Public Access settings. For Azure: set 'Allow Blob Public Access' to Disabled. For GCP: remove allUsers/allAuthenticatedUsers ACLs.",
+      "references": [
+        "CIS AWS 2.1.5",
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.1.5"
+        ],
+        "CIS_Azure": [
+          "3.7"
+        ],
+        "NIST_800_53": [
+          "AC-3",
+          "SC-7"
+        ],
+        "SOC2": [
+          "CC6.1"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 10,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-ENCRYPT-acme-backups",
+      "title": "S3 Bucket 'acme-backups' is not encrypted at rest",
+      "severity": "HIGH",
+      "description": "S3 Bucket 'acme-backups' has no encryption at rest configured. If the physical storage media is accessed, data is readable in plaintext.",
+      "resource": "S3 Bucket/acme-backups",
+      "provider": "AWS",
+      "category": "Encryption",
+      "remediation": "Enable server-side encryption. AWS: use SSE-S3 (AES-256) or SSE-KMS. Azure: Customer-managed keys via Azure Key Vault. GCP: enable CMEK (Customer-Managed Encryption Keys).",
+      "references": [
+        "CIS AWS 2.1.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.1.1"
+        ],
+        "NIST_800_53": [
+          "SC-28"
+        ],
+        "SOC2": [
+          "CC6.7"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-VERSION-acme-backups",
+      "title": "S3 Bucket 'acme-backups' does not have versioning enabled",
+      "severity": "LOW",
+      "description": "S3 Bucket 'acme-backups' has versioning disabled. Ransomware or accidental deletion cannot be recovered without versioning.",
+      "resource": "S3 Bucket/acme-backups",
+      "provider": "AWS",
+      "category": "Data Protection",
+      "remediation": "Enable versioning on all storage buckets containing important data. Combine with MFA Delete for critical buckets.",
+      "references": [
+        "CIS AWS 2.1.3"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.1.3"
+        ],
+        "NIST_800_53": [
+          "CP-9"
+        ]
+      },
+      "risk_score": 2,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-LOGGING-acme-backups",
+      "title": "S3 Bucket 'acme-backups' does not have access logging enabled",
+      "severity": "MEDIUM",
+      "description": "S3 Bucket 'acme-backups' access logging is disabled. Without logs, data access, exfiltration, or policy changes are not auditable.",
+      "resource": "S3 Bucket/acme-backups",
+      "provider": "AWS",
+      "category": "Logging",
+      "remediation": "Enable server access logging on all buckets. Send logs to a dedicated, restricted logging bucket.",
+      "references": [
+        "CIS AWS 2.6"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.6"
+        ],
+        "NIST_800_53": [
+          "AU-2",
+          "AU-12"
+        ],
+        "SOC2": [
+          "CC7.2"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-ENCRYPT-acme-financial-reports",
+      "title": "S3 Bucket 'acme-financial-reports' is not encrypted at rest",
+      "severity": "HIGH",
+      "description": "S3 Bucket 'acme-financial-reports' has no encryption at rest configured. If the physical storage media is accessed, data is readable in plaintext.",
+      "resource": "S3 Bucket/acme-financial-reports",
+      "provider": "AWS",
+      "category": "Encryption",
+      "remediation": "Enable server-side encryption. AWS: use SSE-S3 (AES-256) or SSE-KMS. Azure: Customer-managed keys via Azure Key Vault. GCP: enable CMEK (Customer-Managed Encryption Keys).",
+      "references": [
+        "CIS AWS 2.1.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.1.1"
+        ],
+        "NIST_800_53": [
+          "SC-28"
+        ],
+        "SOC2": [
+          "CC6.7"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-VERSION-acme-financial-reports",
+      "title": "S3 Bucket 'acme-financial-reports' does not have versioning enabled",
+      "severity": "LOW",
+      "description": "S3 Bucket 'acme-financial-reports' has versioning disabled. Ransomware or accidental deletion cannot be recovered without versioning.",
+      "resource": "S3 Bucket/acme-financial-reports",
+      "provider": "AWS",
+      "category": "Data Protection",
+      "remediation": "Enable versioning on all storage buckets containing important data. Combine with MFA Delete for critical buckets.",
+      "references": [
+        "CIS AWS 2.1.3"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.1.3"
+        ],
+        "NIST_800_53": [
+          "CP-9"
+        ]
+      },
+      "risk_score": 2,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-LOGGING-acme-financial-reports",
+      "title": "S3 Bucket 'acme-financial-reports' does not have access logging enabled",
+      "severity": "MEDIUM",
+      "description": "S3 Bucket 'acme-financial-reports' access logging is disabled. Without logs, data access, exfiltration, or policy changes are not auditable.",
+      "resource": "S3 Bucket/acme-financial-reports",
+      "provider": "AWS",
+      "category": "Logging",
+      "remediation": "Enable server access logging on all buckets. Send logs to a dedicated, restricted logging bucket.",
+      "references": [
+        "CIS AWS 2.6"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.6"
+        ],
+        "NIST_800_53": [
+          "AU-2",
+          "AU-12"
+        ],
+        "SOC2": [
+          "CC7.2"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-PUBLIC-acme-employee-data",
+      "title": "S3 Bucket 'acme-employee-data' is publicly accessible",
+      "severity": "CRITICAL",
+      "description": "S3 Bucket 'acme-employee-data' allows public access. Any data stored here is readable by unauthenticated users on the internet. Publicly exposed cloud storage is one of the most common causes of data breaches.",
+      "resource": "S3 Bucket/acme-employee-data",
+      "provider": "AWS",
+      "category": "Storage",
+      "remediation": "Disable public access immediately. For AWS: enable Block Public Access settings. For Azure: set 'Allow Blob Public Access' to Disabled. For GCP: remove allUsers/allAuthenticatedUsers ACLs.",
+      "references": [
+        "CIS AWS 2.1.5",
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.1.5"
+        ],
+        "CIS_Azure": [
+          "3.7"
+        ],
+        "NIST_800_53": [
+          "AC-3",
+          "SC-7"
+        ],
+        "SOC2": [
+          "CC6.1"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 10,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-ENCRYPT-acme-employee-data",
+      "title": "S3 Bucket 'acme-employee-data' is not encrypted at rest",
+      "severity": "HIGH",
+      "description": "S3 Bucket 'acme-employee-data' has no encryption at rest configured. If the physical storage media is accessed, data is readable in plaintext.",
+      "resource": "S3 Bucket/acme-employee-data",
+      "provider": "AWS",
+      "category": "Encryption",
+      "remediation": "Enable server-side encryption. AWS: use SSE-S3 (AES-256) or SSE-KMS. Azure: Customer-managed keys via Azure Key Vault. GCP: enable CMEK (Customer-Managed Encryption Keys).",
+      "references": [
+        "CIS AWS 2.1.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.1.1"
+        ],
+        "NIST_800_53": [
+          "SC-28"
+        ],
+        "SOC2": [
+          "CC6.7"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-VERSION-acme-employee-data",
+      "title": "S3 Bucket 'acme-employee-data' does not have versioning enabled",
+      "severity": "LOW",
+      "description": "S3 Bucket 'acme-employee-data' has versioning disabled. Ransomware or accidental deletion cannot be recovered without versioning.",
+      "resource": "S3 Bucket/acme-employee-data",
+      "provider": "AWS",
+      "category": "Data Protection",
+      "remediation": "Enable versioning on all storage buckets containing important data. Combine with MFA Delete for critical buckets.",
+      "references": [
+        "CIS AWS 2.1.3"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.1.3"
+        ],
+        "NIST_800_53": [
+          "CP-9"
+        ]
+      },
+      "risk_score": 2,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-STOR-LOGGING-acme-employee-data",
+      "title": "S3 Bucket 'acme-employee-data' does not have access logging enabled",
+      "severity": "MEDIUM",
+      "description": "S3 Bucket 'acme-employee-data' access logging is disabled. Without logs, data access, exfiltration, or policy changes are not auditable.",
+      "resource": "S3 Bucket/acme-employee-data",
+      "provider": "AWS",
+      "category": "Logging",
+      "remediation": "Enable server access logging on all buckets. Send logs to a dedicated, restricted logging bucket.",
+      "references": [
+        "CIS AWS 2.6"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.6"
+        ],
+        "NIST_800_53": [
+          "AU-2",
+          "AU-12"
+        ],
+        "SOC2": [
+          "CC7.2"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-NET-22-web-servers",
+      "title": "Port 22 (SSH) open to 0.0.0.0/0 in 'web-servers'",
+      "severity": "CRITICAL",
+      "description": "Security group/NSG/firewall 'web-servers' allows inbound TCP port 22 (SSH) from 0.0.0.0/0. This exposes SSH to brute force, exploit, or scanning by the entire internet.",
+      "resource": "SecurityGroup/web-servers/Port/22",
+      "provider": "AWS",
+      "category": "Network",
+      "remediation": "Restrict port 22 (SSH) source to specific trusted IP ranges. Consider using a bastion host / VPN for admin protocols. For databases: never expose directly to the internet.",
+      "references": [
+        "CIS AWS 5.2",
+        "CIS Azure 6.2",
+        "CIS GCP 3.6"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "5.2"
+        ],
+        "CIS_Azure": [
+          "6.2"
+        ],
+        "CIS_GCP": [
+          "3.6"
+        ],
+        "NIST_800_53": [
+          "SC-7"
+        ],
+        "SOC2": [
+          "CC6.6"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 8,
+      "extra": {
+        "port": 22,
+        "service": "SSH",
+        "source": "0.0.0.0/0"
+      }
+    },
+    {
+      "check_id": "AWS-NET-3306-databases",
+      "title": "Port 3306 (MySQL) open to 0.0.0.0/0 in 'databases'",
+      "severity": "HIGH",
+      "description": "Security group/NSG/firewall 'databases' allows inbound TCP port 3306 (MySQL) from 0.0.0.0/0. This exposes MySQL to brute force, exploit, or scanning by the entire internet.",
+      "resource": "SecurityGroup/databases/Port/3306",
+      "provider": "AWS",
+      "category": "Network",
+      "remediation": "Restrict port 3306 (MySQL) source to specific trusted IP ranges. Consider using a bastion host / VPN for admin protocols. For databases: never expose directly to the internet.",
+      "references": [
+        "CIS AWS 5.2",
+        "CIS Azure 6.2",
+        "CIS GCP 3.6"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "5.2"
+        ],
+        "CIS_Azure": [
+          "6.2"
+        ],
+        "CIS_GCP": [
+          "3.6"
+        ],
+        "NIST_800_53": [
+          "SC-7"
+        ],
+        "SOC2": [
+          "CC6.6"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 6,
+      "extra": {
+        "port": 3306,
+        "service": "MySQL",
+        "source": "0.0.0.0/0"
+      }
+    },
+    {
+      "check_id": "AWS-NET-5432-databases",
+      "title": "Port 5432 (PostgreSQL) open to 0.0.0.0/0 in 'databases'",
+      "severity": "HIGH",
+      "description": "Security group/NSG/firewall 'databases' allows inbound TCP port 5432 (PostgreSQL) from 0.0.0.0/0. This exposes PostgreSQL to brute force, exploit, or scanning by the entire internet.",
+      "resource": "SecurityGroup/databases/Port/5432",
+      "provider": "AWS",
+      "category": "Network",
+      "remediation": "Restrict port 5432 (PostgreSQL) source to specific trusted IP ranges. Consider using a bastion host / VPN for admin protocols. For databases: never expose directly to the internet.",
+      "references": [
+        "CIS AWS 5.2",
+        "CIS Azure 6.2",
+        "CIS GCP 3.6"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "5.2"
+        ],
+        "CIS_Azure": [
+          "6.2"
+        ],
+        "CIS_GCP": [
+          "3.6"
+        ],
+        "NIST_800_53": [
+          "SC-7"
+        ],
+        "SOC2": [
+          "CC6.6"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 6,
+      "extra": {
+        "port": 5432,
+        "service": "PostgreSQL",
+        "source": "0.0.0.0/0"
+      }
+    },
+    {
+      "check_id": "AWS-NET-8080-internal-services",
+      "title": "Port 8080 (HTTP Alt) open to 0.0.0.0/0 in 'internal-services'",
+      "severity": "LOW",
+      "description": "Security group/NSG/firewall 'internal-services' allows inbound TCP port 8080 (HTTP Alt) from 0.0.0.0/0. This exposes HTTP Alt to brute force, exploit, or scanning by the entire internet.",
+      "resource": "SecurityGroup/internal-services/Port/8080",
+      "provider": "AWS",
+      "category": "Network",
+      "remediation": "Restrict port 8080 (HTTP Alt) source to specific trusted IP ranges. Consider using a bastion host / VPN for admin protocols. For databases: never expose directly to the internet.",
+      "references": [
+        "CIS AWS 5.2",
+        "CIS Azure 6.2",
+        "CIS GCP 3.6"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "5.2"
+        ],
+        "CIS_Azure": [
+          "6.2"
+        ],
+        "CIS_GCP": [
+          "3.6"
+        ],
+        "NIST_800_53": [
+          "SC-7"
+        ],
+        "SOC2": [
+          "CC6.6"
+        ]
+      },
+      "risk_score": 2,
+      "exploitability": 6,
+      "extra": {
+        "port": 8080,
+        "service": "HTTP Alt",
+        "source": "0.0.0.0/0"
+      }
+    },
+    {
+      "check_id": "AWS-NET-3389-internal-services",
+      "title": "Port 3389 (RDP) open to 0.0.0.0/0 in 'internal-services'",
+      "severity": "CRITICAL",
+      "description": "Security group/NSG/firewall 'internal-services' allows inbound TCP port 3389 (RDP) from 0.0.0.0/0. This exposes RDP to brute force, exploit, or scanning by the entire internet.",
+      "resource": "SecurityGroup/internal-services/Port/3389",
+      "provider": "AWS",
+      "category": "Network",
+      "remediation": "Restrict port 3389 (RDP) source to specific trusted IP ranges. Consider using a bastion host / VPN for admin protocols. For databases: never expose directly to the internet.",
+      "references": [
+        "CIS AWS 5.2",
+        "CIS Azure 6.2",
+        "CIS GCP 3.6"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "5.2"
+        ],
+        "CIS_Azure": [
+          "6.2"
+        ],
+        "CIS_GCP": [
+          "3.6"
+        ],
+        "NIST_800_53": [
+          "SC-7"
+        ],
+        "SOC2": [
+          "CC6.6"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 8,
+      "extra": {
+        "port": 3389,
+        "service": "RDP",
+        "source": "0.0.0.0/0"
+      }
+    },
+    {
+      "check_id": "AWS-NET-FLOWLOGS",
+      "title": "VPC flow logs are not enabled",
+      "severity": "MEDIUM",
+      "description": "VPC flow logs are disabled. Without flow logs, network traffic to and from your VPC cannot be monitored or analyzed for anomalies.",
+      "resource": "VPC/vpc-abc123",
+      "provider": "AWS",
+      "category": "Logging",
+      "remediation": "Enable VPC flow logs on all VPCs. Send to CloudWatch Logs or S3.",
+      "references": [
+        "CIS AWS 3.9"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "3.9"
+        ],
+        "NIST_800_53": [
+          "AU-12",
+          "SI-4"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-NET-DEFAULT-SG",
+      "title": "Default VPC security group allows all inbound/outbound traffic",
+      "severity": "HIGH",
+      "description": "The default VPC security group has unrestricted rules. Newly launched resources without explicit SG assignment inherit these open rules.",
+      "resource": "VPC/vpc-abc123/DefaultSG",
+      "provider": "AWS",
+      "category": "Network",
+      "remediation": "Remove all inbound and outbound rules from the default security group. Never use the default SG for resources \u2014 always assign dedicated, minimal SGs.",
+      "references": [
+        "CIS AWS 5.4"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "5.4"
+        ],
+        "NIST_800_53": [
+          "SC-7"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 5,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-COMP-PUBLIC-IP-web-server-1",
+      "title": "Instance 'web-server-1' has a public IP address",
+      "severity": "MEDIUM",
+      "description": "Instance 'web-server-1' has public IP 54.123.45.67. Instances should be in private subnets, accessible via load balancer or VPN only.",
+      "resource": "Instance/web-server-1",
+      "provider": "AWS",
+      "category": "Network",
+      "remediation": "Move instances to private subnets. Use NAT Gateway for outbound internet access. Use ALB/NLB for inbound. Use VPN/bastion for admin access.",
+      "references": [
+        "AWS Security Best Practices"
+      ],
+      "compliance": {
+        "NIST_800_53": [
+          "SC-7"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-COMP-EBS-web-server-1-vol-001",
+      "title": "EBS volume 'vol-001' on 'web-server-1' is not encrypted",
+      "severity": "HIGH",
+      "description": "EBS volume 'vol-001' (100GB) attached to 'web-server-1' is unencrypted. Snapshots of unencrypted volumes are also unencrypted, and can be shared across accounts if misconfigured.",
+      "resource": "EC2/web-server-1/EBS/vol-001",
+      "provider": "AWS",
+      "category": "Encryption",
+      "remediation": "Enable EBS encryption by default in the account settings. Create encrypted snapshot from existing volume and replace.",
+      "references": [
+        "CIS AWS 2.2.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.2.1"
+        ],
+        "NIST_800_53": [
+          "SC-28"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-COMP-IMDS-web-server-1",
+      "title": "EC2 instance 'web-server-1' does not enforce IMDSv2",
+      "severity": "HIGH",
+      "description": "Instance 'web-server-1' still allows IMDSv1 (token-optional metadata service). IMDSv1 is vulnerable to SSRF attacks \u2014 a web application vulnerability can be used to steal IAM credentials from the metadata service.",
+      "resource": "EC2/web-server-1",
+      "provider": "AWS",
+      "category": "Compute",
+      "remediation": "Set HttpTokens=required on all EC2 instances to enforce IMDSv2. This mitigates SSRF-based credential theft attacks.",
+      "references": [
+        "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html",
+        "CIS AWS 5.6"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "5.6"
+        ],
+        "NIST_800_53": [
+          "SI-10"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 7,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-COMP-IAM-ROLE-web-server-1",
+      "title": "EC2 instance 'web-server-1' uses admin IAM role 'EC2AdminRole'",
+      "severity": "HIGH",
+      "description": "Instance 'web-server-1' is attached to IAM role 'EC2AdminRole' which has administrator privileges. Any code running on this instance can make calls with full AWS account access.",
+      "resource": "EC2/web-server-1/IAMRole/EC2AdminRole",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Create a task-specific IAM role with only the permissions the instance's workload actually needs.",
+      "references": [
+        "AWS IAM Best Practices"
+      ],
+      "compliance": {
+        "NIST_800_53": [
+          "AC-6"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 7,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-COMP-PUBLIC-IP-database-server",
+      "title": "Instance 'database-server' has a public IP address",
+      "severity": "MEDIUM",
+      "description": "Instance 'database-server' has public IP 54.123.45.68. Instances should be in private subnets, accessible via load balancer or VPN only.",
+      "resource": "Instance/database-server",
+      "provider": "AWS",
+      "category": "Network",
+      "remediation": "Move instances to private subnets. Use NAT Gateway for outbound internet access. Use ALB/NLB for inbound. Use VPN/bastion for admin access.",
+      "references": [
+        "AWS Security Best Practices"
+      ],
+      "compliance": {
+        "NIST_800_53": [
+          "SC-7"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-COMP-EBS-database-server-vol-002",
+      "title": "EBS volume 'vol-002' on 'database-server' is not encrypted",
+      "severity": "HIGH",
+      "description": "EBS volume 'vol-002' (500GB) attached to 'database-server' is unencrypted. Snapshots of unencrypted volumes are also unencrypted, and can be shared across accounts if misconfigured.",
+      "resource": "EC2/database-server/EBS/vol-002",
+      "provider": "AWS",
+      "category": "Encryption",
+      "remediation": "Enable EBS encryption by default in the account settings. Create encrypted snapshot from existing volume and replace.",
+      "references": [
+        "CIS AWS 2.2.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.2.1"
+        ],
+        "NIST_800_53": [
+          "SC-28"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-COMP-EBS-database-server-vol-003",
+      "title": "EBS volume 'vol-003' on 'database-server' is not encrypted",
+      "severity": "HIGH",
+      "description": "EBS volume 'vol-003' (200GB) attached to 'database-server' is unencrypted. Snapshots of unencrypted volumes are also unencrypted, and can be shared across accounts if misconfigured.",
+      "resource": "EC2/database-server/EBS/vol-003",
+      "provider": "AWS",
+      "category": "Encryption",
+      "remediation": "Enable EBS encryption by default in the account settings. Create encrypted snapshot from existing volume and replace.",
+      "references": [
+        "CIS AWS 2.2.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.2.1"
+        ],
+        "NIST_800_53": [
+          "SC-28"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-COMP-IMDS-database-server",
+      "title": "EC2 instance 'database-server' does not enforce IMDSv2",
+      "severity": "HIGH",
+      "description": "Instance 'database-server' still allows IMDSv1 (token-optional metadata service). IMDSv1 is vulnerable to SSRF attacks \u2014 a web application vulnerability can be used to steal IAM credentials from the metadata service.",
+      "resource": "EC2/database-server",
+      "provider": "AWS",
+      "category": "Compute",
+      "remediation": "Set HttpTokens=required on all EC2 instances to enforce IMDSv2. This mitigates SSRF-based credential theft attacks.",
+      "references": [
+        "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html",
+        "CIS AWS 5.6"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "5.6"
+        ],
+        "NIST_800_53": [
+          "SI-10"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 7,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-COMP-IAM-ROLE-database-server",
+      "title": "EC2 instance 'database-server' uses admin IAM role 'EC2AdminRole'",
+      "severity": "HIGH",
+      "description": "Instance 'database-server' is attached to IAM role 'EC2AdminRole' which has administrator privileges. Any code running on this instance can make calls with full AWS account access.",
+      "resource": "EC2/database-server/IAMRole/EC2AdminRole",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Create a task-specific IAM role with only the permissions the instance's workload actually needs.",
+      "references": [
+        "AWS IAM Best Practices"
+      ],
+      "compliance": {
+        "NIST_800_53": [
+          "AC-6"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 7,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-COMP-IAM-ROLE-build-server",
+      "title": "EC2 instance 'build-server' uses admin IAM role 'EC2AdminRole'",
+      "severity": "HIGH",
+      "description": "Instance 'build-server' is attached to IAM role 'EC2AdminRole' which has administrator privileges. Any code running on this instance can make calls with full AWS account access.",
+      "resource": "EC2/build-server/IAMRole/EC2AdminRole",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Create a task-specific IAM role with only the permissions the instance's workload actually needs.",
+      "references": [
+        "AWS IAM Best Practices"
+      ],
+      "compliance": {
+        "NIST_800_53": [
+          "AC-6"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 7,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-RDS-ENCRYPT-prod-db",
+      "title": "RDS instance 'prod-db' is not encrypted",
+      "severity": "HIGH",
+      "description": "RDS instance 'prod-db' (mysql) does not have storage encryption enabled. Database data at rest, automated backups, snapshots, and replicas are unencrypted.",
+      "resource": "RDS/prod-db",
+      "provider": "AWS",
+      "category": "Encryption",
+      "remediation": "Enable RDS encryption (cannot be enabled post-creation). Snapshot, restore to new encrypted instance, delete old instance.",
+      "references": [
+        "CIS AWS 2.3.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.3.1"
+        ],
+        "NIST_800_53": [
+          "SC-28"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-RDS-PUBLIC-prod-db",
+      "title": "RDS instance 'prod-db' is publicly accessible",
+      "severity": "CRITICAL",
+      "description": "RDS instance 'prod-db' is configured as publicly accessible. Combined with permissive security groups, this exposes the database to the internet.",
+      "resource": "RDS/prod-db",
+      "provider": "AWS",
+      "category": "Network",
+      "remediation": "Set PubliclyAccessible=false on the RDS instance. Move to a private subnet and access via bastion or VPN.",
+      "references": [
+        "CIS AWS 2.3.3"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.3.3"
+        ],
+        "NIST_800_53": [
+          "SC-7"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 8,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-RDS-BACKUP-prod-db",
+      "title": "RDS instance 'prod-db' has insufficient backup retention (1 days)",
+      "severity": "MEDIUM",
+      "description": "RDS 'prod-db' backup retention is 1 day(s). Minimum recommended is 7 days for production databases.",
+      "resource": "RDS/prod-db",
+      "provider": "AWS",
+      "category": "Data Protection",
+      "remediation": "Set backup retention period to at least 7 days (30+ for regulated data).",
+      "references": [
+        "CIS AWS 2.3.2"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.3.2"
+        ],
+        "NIST_800_53": [
+          "CP-9"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-RDS-DEL-PROT-prod-db",
+      "title": "RDS instance 'prod-db' does not have deletion protection enabled",
+      "severity": "MEDIUM",
+      "description": "RDS 'prod-db' can be deleted without enabling deletion protection first. Accidental or malicious deletion would result in permanent data loss.",
+      "resource": "RDS/prod-db",
+      "provider": "AWS",
+      "category": "Data Protection",
+      "remediation": "Enable deletion protection on all production RDS instances.",
+      "references": [
+        "AWS RDS Best Practices"
+      ],
+      "compliance": {
+        "NIST_800_53": [
+          "CP-9"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 3,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-RDS-ENCRYPT-analytics-db",
+      "title": "RDS instance 'analytics-db' is not encrypted",
+      "severity": "HIGH",
+      "description": "RDS instance 'analytics-db' (postgres) does not have storage encryption enabled. Database data at rest, automated backups, snapshots, and replicas are unencrypted.",
+      "resource": "RDS/analytics-db",
+      "provider": "AWS",
+      "category": "Encryption",
+      "remediation": "Enable RDS encryption (cannot be enabled post-creation). Snapshot, restore to new encrypted instance, delete old instance.",
+      "references": [
+        "CIS AWS 2.3.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.3.1"
+        ],
+        "NIST_800_53": [
+          "SC-28"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-RDS-DEL-PROT-analytics-db",
+      "title": "RDS instance 'analytics-db' does not have deletion protection enabled",
+      "severity": "MEDIUM",
+      "description": "RDS 'analytics-db' can be deleted without enabling deletion protection first. Accidental or malicious deletion would result in permanent data loss.",
+      "resource": "RDS/analytics-db",
+      "provider": "AWS",
+      "category": "Data Protection",
+      "remediation": "Enable deletion protection on all production RDS instances.",
+      "references": [
+        "AWS RDS Best Practices"
+      ],
+      "compliance": {
+        "NIST_800_53": [
+          "CP-9"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 3,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-LOG-002",
+      "title": "CloudTrail is not configured for all regions",
+      "severity": "HIGH",
+      "description": "CloudTrail is only logging in a single region. Attackers can perform actions in other AWS regions without any audit trail.",
+      "resource": "CloudTrail",
+      "provider": "AWS",
+      "category": "Logging",
+      "remediation": "Configure CloudTrail as a multi-region trail covering all regions. Enable global service events for IAM, STS, etc.",
+      "references": [
+        "CIS AWS 3.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "3.1"
+        ],
+        "NIST_800_53": [
+          "AU-12"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 3,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-LOG-003",
+      "title": "CloudTrail log file validation is disabled",
+      "severity": "MEDIUM",
+      "description": "CloudTrail log file validation is not enabled. Without validation, tampered or deleted log files cannot be detected.",
+      "resource": "CloudTrail",
+      "provider": "AWS",
+      "category": "Logging",
+      "remediation": "Enable CloudTrail log file validation to detect log tampering.",
+      "references": [
+        "CIS AWS 3.2"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "3.2"
+        ],
+        "NIST_800_53": [
+          "AU-9"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-LOG-004",
+      "title": "CloudTrail logs are not encrypted with KMS",
+      "severity": "MEDIUM",
+      "description": "CloudTrail S3 log files are not encrypted with a KMS key. Default SSE-S3 encryption does not provide key separation for logs.",
+      "resource": "CloudTrail",
+      "provider": "AWS",
+      "category": "Encryption",
+      "remediation": "Enable CloudTrail encryption with a dedicated KMS CMK.",
+      "references": [
+        "CIS AWS 3.7"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "3.7"
+        ],
+        "NIST_800_53": [
+          "SC-28"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-LOG-005",
+      "title": "CloudTrail is not integrated with CloudWatch Logs",
+      "severity": "MEDIUM",
+      "description": "CloudTrail logs are not sent to CloudWatch Logs. Without this integration, real-time alerting on critical events is not possible.",
+      "resource": "CloudTrail",
+      "provider": "AWS",
+      "category": "Monitoring",
+      "remediation": "Configure CloudTrail to deliver logs to CloudWatch Logs. Create metric filters and alarms for: root login, console without MFA, IAM changes, SG changes, and NACL changes.",
+      "references": [
+        "CIS AWS 3.4"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "3.4"
+        ],
+        "NIST_800_53": [
+          "AU-6",
+          "SI-4"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-LOG-006",
+      "title": "CloudTrail does not include global service events (IAM, STS)",
+      "severity": "LOW",
+      "description": "Global service events (IAM, STS, Route53) are not being logged. IAM changes and STS assume-role calls won't appear in CloudTrail.",
+      "resource": "CloudTrail",
+      "provider": "AWS",
+      "category": "Logging",
+      "remediation": "Enable 'Include global service events' on the CloudTrail configuration.",
+      "references": [
+        "CIS AWS 3.1"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "3.1"
+        ],
+        "NIST_800_53": [
+          "AU-12"
+        ]
+      },
+      "risk_score": 2,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-KMS-ROTATION-alias/production-key",
+      "title": "KMS key 'alias/production-key' does not have automatic rotation enabled",
+      "severity": "MEDIUM",
+      "description": "KMS key 'alias/production-key' does not have automatic annual rotation enabled. If the key material is compromised, it will remain compromised indefinitely.",
+      "resource": "KMS/alias/production-key",
+      "provider": "AWS",
+      "category": "Encryption",
+      "remediation": "Enable automatic KMS key rotation (rotates annually). Note: rotation only applies to CMKs (customer-managed keys), not AWS-managed keys.",
+      "references": [
+        "CIS AWS 3.8"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "3.8"
+        ],
+        "NIST_800_53": [
+          "SC-12"
+        ],
+        "SOC2": [
+          "CC6.7"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-001",
+      "title": "Root account MFA not enabled",
+      "severity": "CRITICAL",
+      "description": "The AWS root account does not have MFA enabled. The root account has unrestricted access to all resources. Compromise of root credentials is catastrophic.",
+      "resource": "AWS Root Account",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Enable MFA on the root account immediately. Use a hardware MFA device (YubiKey) for highest assurance. Store the MFA device and root credentials in a secure offline vault.",
+      "references": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html",
+        "CIS AWS 1.5"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.5"
+        ],
+        "NIST_800_53": [
+          "IA-2",
+          "IA-5"
+        ],
+        "SOC2": [
+          "CC6.1"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 9,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-002",
+      "title": "Root account has programmatic access keys",
+      "severity": "CRITICAL",
+      "description": "The root account has active access keys. These should never exist \u2014 root credentials should only be used for account creation and billing tasks via the console.",
+      "resource": "AWS Root Account",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Delete all root access keys immediately. Create IAM users or roles for programmatic access with least privilege.",
+      "references": [
+        "CIS AWS 1.4",
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.4"
+        ],
+        "NIST_800_53": [
+          "AC-2",
+          "IA-5"
+        ]
+      },
+      "risk_score": 10,
+      "exploitability": 8,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-003",
+      "title": "Root account used recently (5 days ago)",
+      "severity": "HIGH",
+      "description": "The root account was used 5 day(s) ago. Regular root usage indicates missing least-privilege IAM setup.",
+      "resource": "AWS Root Account",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Create dedicated IAM admin users/roles. Reserve root only for tasks that explicitly require it.",
+      "references": [
+        "CIS AWS 1.7"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.7"
+        ],
+        "NIST_800_53": [
+          "AC-6"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 6,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-IAM-005",
+      "title": "Weak IAM password policy",
+      "severity": "MEDIUM",
+      "description": "IAM password policy is weak: minimum length is 8 (require \u226514); uppercase letters not required; numbers not required; symbols not required; no password expiration policy; password reuse prevention set to only 0 (require 24).",
+      "resource": "IAM Password Policy",
+      "provider": "AWS",
+      "category": "IAM",
+      "remediation": "Update password policy: min length 14, require uppercase/lowercase/numbers/symbols, 90-day rotation, prevent reuse of last 24 passwords.",
+      "references": [
+        "CIS AWS 1.8-1.11"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "1.8",
+          "1.9",
+          "1.10",
+          "1.11"
+        ],
+        "NIST_800_53": [
+          "IA-5"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 3,
+      "extra": {
+        "issues": [
+          "minimum length is 8 (require \u226514)",
+          "uppercase letters not required",
+          "numbers not required",
+          "symbols not required",
+          "no password expiration policy",
+          "password reuse prevention set to only 0 (require 24)"
+        ]
+      }
+    },
+    {
+      "check_id": "AWS-MON-001",
+      "title": "Amazon GuardDuty not enabled",
+      "severity": "HIGH",
+      "description": "GuardDuty is disabled. Without it, threats such as compromised instances, credential theft, and reconnaissance go undetected.",
+      "resource": "GuardDuty",
+      "provider": "AWS",
+      "category": "Monitoring",
+      "remediation": "Enable GuardDuty in all regions. Configure SNS notifications and integrate with Security Hub.",
+      "references": [
+        "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_settingup.html",
+        "CIS AWS 3.10"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "3.10"
+        ],
+        "NIST_800_53": [
+          "SI-4",
+          "IR-4"
+        ]
+      },
+      "risk_score": 7,
+      "exploitability": 4,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-MON-002",
+      "title": "AWS Security Hub not enabled",
+      "severity": "MEDIUM",
+      "description": "Security Hub is not enabled. Missing unified security findings aggregation and compliance checks.",
+      "resource": "Security Hub",
+      "provider": "AWS",
+      "category": "Monitoring",
+      "remediation": "Enable Security Hub and subscribe to AWS Foundational Security Best Practices, CIS AWS Foundations, and PCI DSS standards.",
+      "references": [
+        "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
+      ],
+      "compliance": {
+        "NIST_800_53": [
+          "SI-4"
+        ],
+        "SOC2": [
+          "CC7.1"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    },
+    {
+      "check_id": "AWS-MON-003",
+      "title": "AWS Config not enabled",
+      "severity": "MEDIUM",
+      "description": "AWS Config is not enabled. Without it, configuration change tracking and compliance auditing are not possible.",
+      "resource": "AWS Config",
+      "provider": "AWS",
+      "category": "Monitoring",
+      "remediation": "Enable AWS Config in all regions to track resource configuration changes.",
+      "references": [
+        "CIS AWS 2.5"
+      ],
+      "compliance": {
+        "CIS_AWS": [
+          "2.5"
+        ],
+        "NIST_800_53": [
+          "CM-2",
+          "CM-6"
+        ]
+      },
+      "risk_score": 4,
+      "exploitability": 2,
+      "extra": {}
+    }
+  ]
+}

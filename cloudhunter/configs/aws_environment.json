@@ -1,0 +1,388 @@
+{
+  "provider": "AWS",
+  "account_id": "123456789012",
+  "region": "us-east-1",
+  "account_name": "acme-production",
+  "iam": {
+    "root_account": {
+      "mfa_enabled": false,
+      "last_used_days": 5,
+      "access_keys_count": 1
+    },
+    "password_policy": {
+      "minimum_length": 8,
+      "require_uppercase": false,
+      "require_lowercase": true,
+      "require_numbers": false,
+      "require_symbols": false,
+      "max_age_days": 0,
+      "prevent_reuse": 0
+    },
+    "users": [
+      {
+        "username": "admin",
+        "mfa_enabled": false,
+        "console_access": true,
+        "access_keys": [
+          {"key_id": "AKIA1234567890ADMIN1", "age_days": 400, "last_used_days": 180, "status": "Active"}
+        ],
+        "groups": ["Administrators"],
+        "inline_policies": [],
+        "attached_policies": ["AdministratorAccess"],
+        "last_activity_days": 180
+      },
+      {
+        "username": "developer1",
+        "mfa_enabled": true,
+        "console_access": true,
+        "access_keys": [
+          {"key_id": "AKIA1234567890DEV01", "age_days": 30, "last_used_days": 1, "status": "Active"}
+        ],
+        "groups": ["Developers"],
+        "inline_policies": ["FullS3Access"],
+        "attached_policies": [],
+        "last_activity_days": 1
+      },
+      {
+        "username": "developer2",
+        "mfa_enabled": false,
+        "console_access": true,
+        "access_keys": [
+          {"key_id": "AKIA1234567890DEV02", "age_days": 200, "last_used_days": 95, "status": "Active"}
+        ],
+        "groups": ["Developers"],
+        "inline_policies": [],
+        "attached_policies": ["PowerUserAccess"],
+        "last_activity_days": 95
+      },
+      {
+        "username": "service-account",
+        "mfa_enabled": false,
+        "console_access": false,
+        "access_keys": [
+          {"key_id": "AKIA1234567890SVC01", "age_days": 720, "last_used_days": 0, "status": "Active"}
+        ],
+        "groups": [],
+        "inline_policies": [],
+        "attached_policies": ["AdministratorAccess"],
+        "last_activity_days": 720
+      },
+      {
+        "username": "backup-user",
+        "mfa_enabled": false,
+        "console_access": false,
+        "access_keys": [
+          {"key_id": "AKIA1234567890BAK01", "age_days": 500, "last_used_days": 3, "status": "Active"}
+        ],
+        "groups": ["BackupOperators"],
+        "inline_policies": ["FullS3Access"],
+        "attached_policies": [],
+        "last_activity_days": 3
+      },
+      {
+        "username": "former-employee",
+        "mfa_enabled": false,
+        "console_access": true,
+        "access_keys": [
+          {"key_id": "AKIA1234567890FRM01", "age_days": 365, "last_used_days": 180, "status": "Active"}
+        ],
+        "groups": ["Developers", "QA"],
+        "inline_policies": [],
+        "attached_policies": ["PowerUserAccess"],
+        "last_activity_days": 180
+      }
+    ],
+    "roles": [
+      {
+        "name": "EC2AdminRole",
+        "attached_policies": ["AdministratorAccess"],
+        "trust_policy": {"principal": "ec2.amazonaws.com"},
+        "last_used_days": 2
+      },
+      {
+        "name": "LambdaExecutionRole",
+        "attached_policies": ["AWSLambdaFullAccess", "AmazonS3FullAccess"],
+        "trust_policy": {"principal": "lambda.amazonaws.com"},
+        "last_used_days": 1
+      },
+      {
+        "name": "CrossAccountRole",
+        "attached_policies": ["AdministratorAccess"],
+        "trust_policy": {"principal": "arn:aws:iam::987654321098:root", "external_account": true},
+        "last_used_days": 10
+      },
+      {
+        "name": "ReadOnlyRole",
+        "attached_policies": ["ReadOnlyAccess"],
+        "trust_policy": {"principal": "ec2.amazonaws.com"},
+        "last_used_days": 5
+      }
+    ],
+    "policies": [
+      {
+        "name": "FullS3Access",
+        "type": "inline",
+        "document": {
+          "Version": "2012-10-17",
+          "Statement": [{"Effect": "Allow", "Action": "s3:*", "Resource": "*"}]
+        }
+      },
+      {
+        "name": "AdministratorAccess",
+        "type": "managed",
+        "document": {
+          "Version": "2012-10-17",
+          "Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]
+        }
+      },
+      {
+        "name": "PowerUserAccess",
+        "type": "managed",
+        "document": {
+          "Version": "2012-10-17",
+          "Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*", "Condition": {"StringNotEquals": {"aws:RequestedRegion": "ap-east-1"}}}]
+        }
+      }
+    ],
+    "groups": [
+      {
+        "name": "Administrators",
+        "attached_policies": ["AdministratorAccess"],
+        "members": ["admin"]
+      },
+      {
+        "name": "Developers",
+        "attached_policies": ["PowerUserAccess"],
+        "members": ["developer1", "developer2", "former-employee"]
+      },
+      {
+        "name": "BackupOperators",
+        "attached_policies": [],
+        "members": ["backup-user"]
+      }
+    ]
+  },
+  "s3_buckets": [
+    {
+      "name": "acme-public-assets",
+      "public_access": true,
+      "block_public_acls": false,
+      "block_public_policy": false,
+      "encryption": "AES256",
+      "versioning": true,
+      "logging": true,
+      "website_hosting": true,
+      "bucket_policy": {"public_read": true},
+      "region": "us-east-1"
+    },
+    {
+      "name": "acme-backups",
+      "public_access": true,
+      "block_public_acls": false,
+      "block_public_policy": false,
+      "encryption": "none",
+      "versioning": false,
+      "logging": false,
+      "website_hosting": false,
+      "bucket_policy": {"public_read": true, "public_write": false},
+      "region": "us-east-1"
+    },
+    {
+      "name": "acme-data-lake",
+      "public_access": false,
+      "block_public_acls": true,
+      "block_public_policy": true,
+      "encryption": "aws:kms",
+      "versioning": true,
+      "logging": true,
+      "website_hosting": false,
+      "bucket_policy": {"public_read": false},
+      "region": "us-east-1"
+    },
+    {
+      "name": "acme-financial-reports",
+      "public_access": false,
+      "block_public_acls": true,
+      "block_public_policy": false,
+      "encryption": "none",
+      "versioning": false,
+      "logging": false,
+      "website_hosting": false,
+      "bucket_policy": {},
+      "region": "us-east-1"
+    },
+    {
+      "name": "acme-employee-data",
+      "public_access": false,
+      "block_public_acls": false,
+      "block_public_policy": false,
+      "encryption": "none",
+      "versioning": false,
+      "logging": false,
+      "website_hosting": false,
+      "bucket_policy": {"authenticated_users_read": true},
+      "region": "us-east-1"
+    }
+  ],
+  "security_groups": [
+    {
+      "id": "sg-001",
+      "name": "web-servers",
+      "vpc_id": "vpc-abc123",
+      "description": "Web server security group",
+      "inbound_rules": [
+        {"port": 80, "protocol": "tcp", "source": "0.0.0.0/0", "description": "HTTP"},
+        {"port": 443, "protocol": "tcp", "source": "0.0.0.0/0", "description": "HTTPS"},
+        {"port": 22, "protocol": "tcp", "source": "0.0.0.0/0", "description": "SSH from anywhere"}
+      ],
+      "outbound_rules": [
+        {"port": -1, "protocol": "-1", "destination": "0.0.0.0/0", "description": "All outbound"}
+      ]
+    },
+    {
+      "id": "sg-002",
+      "name": "databases",
+      "vpc_id": "vpc-abc123",
+      "description": "Database security group",
+      "inbound_rules": [
+        {"port": 3306, "protocol": "tcp", "source": "0.0.0.0/0", "description": "MySQL from anywhere"},
+        {"port": 5432, "protocol": "tcp", "source": "0.0.0.0/0", "description": "PostgreSQL from anywhere"}
+      ],
+      "outbound_rules": [
+        {"port": -1, "protocol": "-1", "destination": "0.0.0.0/0", "description": "All outbound"}
+      ]
+    },
+    {
+      "id": "sg-003",
+      "name": "internal-services",
+      "vpc_id": "vpc-abc123",
+      "description": "Internal microservices",
+      "inbound_rules": [
+        {"port": 8080, "protocol": "tcp", "source": "0.0.0.0/0", "description": "App port from anywhere"},
+        {"port": 3389, "protocol": "tcp", "source": "0.0.0.0/0", "description": "RDP from anywhere"}
+      ],
+      "outbound_rules": [
+        {"port": -1, "protocol": "-1", "destination": "0.0.0.0/0", "description": "All outbound"}
+      ]
+    },
+    {
+      "id": "sg-004",
+      "name": "admin-bastion",
+      "vpc_id": "vpc-abc123",
+      "description": "Bastion host",
+      "inbound_rules": [
+        {"port": 22, "protocol": "tcp", "source": "10.0.0.0/8", "description": "SSH from internal"}
+      ],
+      "outbound_rules": [
+        {"port": -1, "protocol": "-1", "destination": "0.0.0.0/0", "description": "All outbound"}
+      ]
+    }
+  ],
+  "ec2_instances": [
+    {
+      "id": "i-001",
+      "name": "web-server-1",
+      "type": "t3.medium",
+      "state": "running",
+      "public_ip": "54.123.45.67",
+      "private_ip": "10.0.1.10",
+      "security_groups": ["sg-001"],
+      "iam_role": "EC2AdminRole",
+      "ebs_volumes": [
+        {"id": "vol-001", "encrypted": false, "size_gb": 100}
+      ],
+      "imdsv2_required": false,
+      "monitoring_enabled": false
+    },
+    {
+      "id": "i-002",
+      "name": "database-server",
+      "type": "r5.large",
+      "state": "running",
+      "public_ip": "54.123.45.68",
+      "private_ip": "10.0.2.10",
+      "security_groups": ["sg-002"],
+      "iam_role": "EC2AdminRole",
+      "ebs_volumes": [
+        {"id": "vol-002", "encrypted": false, "size_gb": 500},
+        {"id": "vol-003", "encrypted": false, "size_gb": 200}
+      ],
+      "imdsv2_required": false,
+      "monitoring_enabled": true
+    },
+    {
+      "id": "i-003",
+      "name": "build-server",
+      "type": "t3.large",
+      "state": "running",
+      "public_ip": null,
+      "private_ip": "10.0.3.10",
+      "security_groups": ["sg-004"],
+      "iam_role": "EC2AdminRole",
+      "ebs_volumes": [
+        {"id": "vol-004", "encrypted": true, "size_gb": 50}
+      ],
+      "imdsv2_required": true,
+      "monitoring_enabled": true
+    }
+  ],
+  "rds": [
+    {
+      "identifier": "prod-db",
+      "engine": "mysql",
+      "engine_version": "5.7.38",
+      "encrypted": false,
+      "publicly_accessible": true,
+      "backup_retention_days": 1,
+      "multi_az": false,
+      "deletion_protection": false,
+      "auto_minor_version_upgrade": false,
+      "security_groups": ["sg-002"]
+    },
+    {
+      "identifier": "analytics-db",
+      "engine": "postgres",
+      "engine_version": "13.4",
+      "encrypted": false,
+      "publicly_accessible": false,
+      "backup_retention_days": 7,
+      "multi_az": false,
+      "deletion_protection": false,
+      "auto_minor_version_upgrade": true,
+      "security_groups": ["sg-002"]
+    }
+  ],
+  "cloudtrail": {
+    "enabled": true,
+    "multi_region": false,
+    "log_validation": false,
+    "s3_bucket": "acme-cloudtrail-logs",
+    "include_global_events": false,
+    "kms_encrypted": false,
+    "cloudwatch_logs_enabled": false,
+    "insights_enabled": false
+  },
+  "vpc": {
+    "id": "vpc-abc123",
+    "flow_logs_enabled": false,
+    "dns_hostnames_enabled": true,
+    "default_security_group_open": true
+  },
+  "kms_keys": [
+    {
+      "id": "key-001",
+      "alias": "alias/production-key",
+      "rotation_enabled": false,
+      "state": "Enabled"
+    }
+  ],
+  "config_service": {
+    "enabled": false
+  },
+  "guardduty": {
+    "enabled": false
+  },
+  "securityhub": {
+    "enabled": false
+  }
+}

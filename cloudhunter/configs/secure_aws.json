@@ -1,0 +1,226 @@
+{
+  "provider": "AWS",
+  "account_id": "999888777666",
+  "region": "us-east-1",
+  "account_name": "acme-secure-baseline",
+  "iam": {
+    "root_account": {
+      "mfa_enabled": true,
+      "last_used_days": 999,
+      "access_keys_count": 0
+    },
+    "password_policy": {
+      "minimum_length": 14,
+      "require_uppercase": true,
+      "require_lowercase": true,
+      "require_numbers": true,
+      "require_symbols": true,
+      "max_age_days": 90,
+      "prevent_reuse": 24
+    },
+    "users": [
+      {
+        "username": "admin",
+        "mfa_enabled": true,
+        "console_access": true,
+        "access_keys": [
+          {"key_id": "AKIA9999ADMIN001", "age_days": 60, "last_used_days": 2, "status": "Active"}
+        ],
+        "groups": ["Administrators"],
+        "inline_policies": [],
+        "attached_policies": ["AdministratorAccess"],
+        "last_activity_days": 2
+      },
+      {
+        "username": "developer1",
+        "mfa_enabled": true,
+        "console_access": true,
+        "access_keys": [
+          {"key_id": "AKIA9999DEV0001", "age_days": 45, "last_used_days": 1, "status": "Active"}
+        ],
+        "groups": ["Developers"],
+        "inline_policies": [],
+        "attached_policies": [],
+        "last_activity_days": 1
+      },
+      {
+        "username": "service-account",
+        "mfa_enabled": false,
+        "console_access": false,
+        "access_keys": [
+          {"key_id": "AKIA9999SVC0001", "age_days": 60, "last_used_days": 1, "status": "Active"}
+        ],
+        "groups": [],
+        "inline_policies": [],
+        "attached_policies": ["LimitedS3ReadOnly"],
+        "last_activity_days": 1
+      }
+    ],
+    "roles": [
+      {
+        "name": "EC2WebRole",
+        "attached_policies": ["AmazonS3ReadOnlyAccess", "CloudWatchAgentServerPolicy"],
+        "trust_policy": {"principal": "ec2.amazonaws.com"},
+        "last_used_days": 1
+      },
+      {
+        "name": "LambdaExecutionRole",
+        "attached_policies": ["AWSLambdaBasicExecutionRole"],
+        "trust_policy": {"principal": "lambda.amazonaws.com"},
+        "last_used_days": 2
+      }
+    ],
+    "policies": [
+      {
+        "name": "LimitedS3ReadOnly",
+        "type": "managed",
+        "document": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {"Effect": "Allow", "Action": ["s3:GetObject", "s3:ListBucket"], "Resource": "arn:aws:s3:::acme-app-data/*"}
+          ]
+        }
+      }
+    ],
+    "groups": [
+      {
+        "name": "Administrators",
+        "attached_policies": ["AdministratorAccess"],
+        "members": ["admin"]
+      },
+      {
+        "name": "Developers",
+        "attached_policies": ["DeveloperPolicy"],
+        "members": ["developer1"]
+      }
+    ]
+  },
+  "s3_buckets": [
+    {
+      "name": "secure-app-assets",
+      "public_access": false,
+      "block_public_acls": true,
+      "block_public_policy": true,
+      "encryption": "aws:kms",
+      "versioning": true,
+      "logging": true,
+      "website_hosting": false,
+      "bucket_policy": {"public_read": false},
+      "region": "us-east-1"
+    },
+    {
+      "name": "secure-backups",
+      "public_access": false,
+      "block_public_acls": true,
+      "block_public_policy": true,
+      "encryption": "aws:kms",
+      "versioning": true,
+      "logging": true,
+      "website_hosting": false,
+      "bucket_policy": {"public_read": false},
+      "region": "us-east-1"
+    },
+    {
+      "name": "secure-data-lake",
+      "public_access": false,
+      "block_public_acls": true,
+      "block_public_policy": true,
+      "encryption": "aws:kms",
+      "versioning": true,
+      "logging": true,
+      "website_hosting": false,
+      "bucket_policy": {"public_read": false},
+      "region": "us-east-1"
+    }
+  ],
+  "security_groups": [
+    {
+      "id": "sg-sec-001",
+      "name": "web-servers",
+      "vpc_id": "vpc-secure123",
+      "description": "Web server security group - hardened",
+      "inbound_rules": [
+        {"port": 80, "protocol": "tcp", "source": "0.0.0.0/0", "description": "HTTP"},
+        {"port": 443, "protocol": "tcp", "source": "0.0.0.0/0", "description": "HTTPS"}
+      ],
+      "outbound_rules": [
+        {"port": 443, "protocol": "tcp", "destination": "0.0.0.0/0", "description": "HTTPS outbound"},
+        {"port": 80, "protocol": "tcp", "destination": "0.0.0.0/0", "description": "HTTP outbound"}
+      ]
+    },
+    {
+      "id": "sg-sec-002",
+      "name": "databases",
+      "vpc_id": "vpc-secure123",
+      "description": "Database security group - internal only",
+      "inbound_rules": [
+        {"port": 3306, "protocol": "tcp", "source": "10.0.0.0/8", "description": "MySQL from internal VPC only"}
+      ],
+      "outbound_rules": []
+    }
+  ],
+  "ec2_instances": [
+    {
+      "id": "i-sec-001",
+      "name": "web-server-1",
+      "type": "t3.medium",
+      "state": "running",
+      "public_ip": null,
+      "private_ip": "10.0.1.10",
+      "security_groups": ["sg-sec-001"],
+      "iam_role": "EC2WebRole",
+      "ebs_volumes": [
+        {"id": "vol-sec-001", "encrypted": true, "size_gb": 100}
+      ],
+      "imdsv2_required": true,
+      "monitoring_enabled": true
+    }
+  ],
+  "rds": [
+    {
+      "identifier": "secure-prod-db",
+      "engine": "mysql",
+      "engine_version": "8.0.28",
+      "encrypted": true,
+      "publicly_accessible": false,
+      "backup_retention_days": 7,
+      "multi_az": true,
+      "deletion_protection": true,
+      "auto_minor_version_upgrade": true,
+      "security_groups": ["sg-sec-002"]
+    }
+  ],
+  "cloudtrail": {
+    "enabled": true,
+    "multi_region": true,
+    "log_validation": true,
+    "s3_bucket": "secure-cloudtrail-logs",
+    "include_global_events": true,
+    "kms_encrypted": true,
+    "cloudwatch_logs_enabled": true,
+    "insights_enabled": true
+  },
+  "vpc": {
+    "id": "vpc-secure123",
+    "flow_logs_enabled": true,
+    "dns_hostnames_enabled": true,
+    "default_security_group_open": false
+  },
+  "kms_keys": [
+    {
+      "id": "key-sec-001",
+      "alias": "alias/secure-production-key",
+      "rotation_enabled": true,
+      "state": "Enabled"
+    }
+  ],
+  "config_service": {
+    "enabled": true
+  },
+  "guardduty": {
+    "enabled": true
+  },
+  "securityhub": {
+    "enabled": true
+  }
+}

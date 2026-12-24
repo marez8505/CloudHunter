@@ -5,9 +5,15 @@ from __future__ import annotations
 import json
 import os
 from datetime import datetime
+from html import escape
 from typing import Any, Dict, List, Optional
 
 from cloudhunter.utils import AuditResult, Finding, Severity
+
+
+def _escape_html(value: Any) -> str:
+    """Escape untrusted report data before inserting it into HTML."""
+    return escape(str(value), quote=True)
 
 
 def _severity_color(severity: str) -> str:
@@ -22,7 +28,7 @@ def _severity_color(severity: str) -> str:
 
 def _severity_badge(severity: str) -> str:
     color = _severity_color(severity)
-    return f'<span style="background:{color};color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">{severity}</span>'
+    return f'<span style="background:{color};color:#fff;padding:2px 8px;border-radius:4px;font-size:0.78rem;font-weight:600">{_escape_html(severity)}</span>'
 
 
 def _grade_color(grade: str) -> str:
@@ -95,6 +101,7 @@ class ReportGenerator:
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; img-src data:"/>
 <title>CloudHunter Security Assessment Report</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -182,14 +189,14 @@ class ReportGenerator:
     def _html_executive_summary(
         self, results: List[Dict], total: int, critical: int, high: int
     ) -> str:
-        providers = ", ".join(r.get("provider", "") for r in results)
+        providers = ", ".join(_escape_html(r.get("provider", "")) for r in results)
         avg_grade = self._average_grade(results)
         gc = _grade_color(avg_grade)
 
         stat_cards = f"""
 <div class="stats-grid">
   <div class="stat-card">
-    <div class="value" style="color:{gc}">{avg_grade}</div>
+    <div class="value" style="color:{gc}">{_escape_html(avg_grade)}</div>
     <div class="label">Security Grade</div>
   </div>
   <div class="stat-card">
@@ -244,12 +251,12 @@ class ReportGenerator:
 
             cards.append(f"""
 <div class="provider-card">
-  <h3>{r.get('provider','?')} — <span style="color:{gc}">{grade}</span></h3>
-  <div style="color:#64748b;font-size:0.8rem;margin-bottom:1rem">{r.get('config_file','')}</div>
+  <h3>{_escape_html(r.get('provider','?'))} — <span style="color:{gc}">{_escape_html(grade)}</span></h3>
+  <div style="color:#64748b;font-size:0.8rem;margin-bottom:1rem">{_escape_html(r.get('config_file',''))}</div>
   {bars}
   <div style="margin-top:1rem;color:#64748b;font-size:0.82rem">
-    Total: <strong style="color:#e2e8f0">{r.get('total_findings',0)}</strong>
-    &nbsp;|&nbsp; Risk Score: <strong style="color:#e2e8f0">{r.get('total_score',0)}</strong>
+    Total: <strong style="color:#e2e8f0">{_escape_html(r.get('total_findings',0))}</strong>
+    &nbsp;|&nbsp; Risk Score: <strong style="color:#e2e8f0">{_escape_html(r.get('total_score',0))}</strong>
   </div>
 </div>""")
 
@@ -265,17 +272,17 @@ class ReportGenerator:
     def _html_all_findings_table(self, results: List[Dict]) -> str:
         rows = ""
         for r in results:
-            provider = r.get("provider", "?")
+            provider = _escape_html(r.get("provider", "?"))
             for f in r.get("findings", []):
                 sev   = f.get("severity", "INFO")
                 badge = _severity_badge(sev)
                 rows += f"""
 <tr>
   <td>{badge}</td>
-  <td style="color:#e2e8f0;font-weight:500">{f.get('title','')}</td>
+  <td style="color:#e2e8f0;font-weight:500">{_escape_html(f.get('title',''))}</td>
   <td style="color:#0ea5e9">{provider}</td>
-  <td style="color:#94a3b8;font-size:0.82rem">{f.get('resource','')}</td>
-  <td style="color:#64748b;font-size:0.82rem">{f.get('category','')}</td>
+  <td style="color:#94a3b8;font-size:0.82rem">{_escape_html(f.get('resource',''))}</td>
+  <td style="color:#64748b;font-size:0.82rem">{_escape_html(f.get('category',''))}</td>
 </tr>"""
 
         return f"""
@@ -302,21 +309,21 @@ class ReportGenerator:
             sev   = p.get("severity", "HIGH")
             color = _severity_color(sev)
             steps = "".join(
-                f'<div class="path-step"><div class="step-num">{n["step"]}</div>'
-                f'<div><strong style="color:#e2e8f0">{n["action"]}</strong>'
-                f'<span style="color:#64748b"> — {n["technique"]}</span></div></div>'
+                f'<div class="path-step"><div class="step-num">{_escape_html(n["step"])}</div>'
+                f'<div><strong style="color:#e2e8f0">{_escape_html(n["action"])}</strong>'
+                f'<span style="color:#64748b"> — {_escape_html(n["technique"])}</span></div></div>'
                 for n in p.get("nodes", [])
             )
-            mitigations = "".join(f'<li style="color:#94a3b8;margin:0.2rem 0">{m}</li>' for m in p.get("mitigations", []))
-            mitre = "".join(f'<span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">{t}</span>' for t in p.get("mitre_techniques", []))
+            mitigations = "".join(f'<li style="color:#94a3b8;margin:0.2rem 0">{_escape_html(m)}</li>' for m in p.get("mitigations", []))
+            mitre = "".join(f'<span style="background:#1e293b;border:1px solid #334155;padding:2px 6px;border-radius:4px;font-size:0.75rem;margin:2px;display:inline-block;color:#94a3b8">{_escape_html(t)}</span>' for t in p.get("mitre_techniques", []))
 
             path_html.append(f"""
 <div class="attack-path" style="border-left-color:{color}">
   <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
-    <h4>{p.get('title','')}</h4>
+    <h4>{_escape_html(p.get('title',''))}</h4>
     {_severity_badge(sev)}
   </div>
-  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">{p.get('description','')}</p>
+  <p style="color:#94a3b8;margin:0.75rem 0;font-size:0.9rem">{_escape_html(p.get('description',''))}</p>
   <div style="margin:1rem 0">
     <div style="color:#64748b;font-size:0.8rem;text-transform:uppercase;margin-bottom:0.5rem">Attack Chain</div>
     {steps}
@@ -348,10 +355,10 @@ class ReportGenerator:
             color = "#4ade80" if score >= 80 else "#d97706" if score >= 60 else "#dc2626"
             cards += f"""
 <div class="compliance-card">
-  <div style="color:#94a3b8;font-size:0.8rem;margin-bottom:0.5rem">{data.get('framework','')}</div>
+  <div style="color:#94a3b8;font-size:0.8rem;margin-bottom:0.5rem">{_escape_html(data.get('framework',''))}</div>
   <div class="compliance-score" style="color:{color}">{score:.0f}%</div>
   <div style="color:#64748b;font-size:0.8rem">
-    {data.get('passed',0)} / {data.get('total_controls',data.get('total_criteria',0))} controls passed
+    {_escape_html(data.get('passed',0))} / {_escape_html(data.get('total_controls',data.get('total_criteria',0)))} controls passed
   </div>
   <div class="progress-bar">
     <div class="progress-fill" style="width:{score:.0f}%;background:{color}"></div>
@@ -369,10 +376,10 @@ class ReportGenerator:
         for category, data in comparison.get("categories", {}).items():
             rows += f"""
 <tr>
-  <td>{category}</td>
-  <td style="color:#dc2626">{data.get('insecure_count',0)} findings</td>
-  <td class="pass">{data.get('secure_count',0)} findings</td>
-  <td>{data.get('improvement','')}</td>
+  <td>{_escape_html(category)}</td>
+  <td style="color:#dc2626">{_escape_html(data.get('insecure_count',0))} findings</td>
+  <td class="pass">{_escape_html(data.get('secure_count',0))} findings</td>
+  <td>{_escape_html(data.get('improvement',''))}</td>
 </tr>"""
 
         cfg1 = comparison.get("config1", {})
@@ -385,35 +392,35 @@ class ReportGenerator:
     <thead>
       <tr>
         <th>Metric</th>
-        <th style="color:#dc2626">{cfg1.get('label','Misconfigured')}</th>
-        <th style="color:#4ade80">{cfg2.get('label','Secure Baseline')}</th>
+        <th style="color:#dc2626">{_escape_html(cfg1.get('label','Misconfigured'))}</th>
+        <th style="color:#4ade80">{_escape_html(cfg2.get('label','Secure Baseline'))}</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td>Security Grade</td>
-        <td style="color:{_grade_color(cfg1.get('grade','F'))};font-weight:700">{cfg1.get('grade','?')}</td>
-        <td style="color:{_grade_color(cfg2.get('grade','A'))};font-weight:700">{cfg2.get('grade','?')}</td>
+        <td style="color:{_grade_color(cfg1.get('grade','F'))};font-weight:700">{_escape_html(cfg1.get('grade','?'))}</td>
+        <td style="color:{_grade_color(cfg2.get('grade','A'))};font-weight:700">{_escape_html(cfg2.get('grade','?'))}</td>
       </tr>
       <tr>
         <td>Total Findings</td>
-        <td class="fail">{cfg1.get('total_findings',0)}</td>
-        <td class="pass">{cfg2.get('total_findings',0)}</td>
+        <td class="fail">{_escape_html(cfg1.get('total_findings',0))}</td>
+        <td class="pass">{_escape_html(cfg2.get('total_findings',0))}</td>
       </tr>
       <tr>
         <td>Critical Findings</td>
-        <td class="fail">{cfg1.get('critical',0)}</td>
-        <td class="pass">{cfg2.get('critical',0)}</td>
+        <td class="fail">{_escape_html(cfg1.get('critical',0))}</td>
+        <td class="pass">{_escape_html(cfg2.get('critical',0))}</td>
       </tr>
       <tr>
         <td>High Findings</td>
-        <td class="fail">{cfg1.get('high',0)}</td>
-        <td class="pass">{cfg2.get('high',0)}</td>
+        <td class="fail">{_escape_html(cfg1.get('high',0))}</td>
+        <td class="pass">{_escape_html(cfg2.get('high',0))}</td>
       </tr>
       <tr>
         <td>Risk Score</td>
-        <td class="fail">{cfg1.get('risk_score',0)}</td>
-        <td class="pass">{cfg2.get('risk_score',0)}</td>
+        <td class="fail">{_escape_html(cfg1.get('risk_score',0))}</td>
+        <td class="pass">{_escape_html(cfg2.get('risk_score',0))}</td>
       </tr>
       {rows}
     </tbody>
